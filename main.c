@@ -1,18 +1,11 @@
 #include  <stdio.h>
 #include "helperFunctions.h"
+#include "stringPart.h"
 
-void f(int*x){
-    *x = 7;
-}
+
 int main(){
-    int x = 2;
-    printf("Hello World\n");
+    char str[] = "aca";
+   StringPart* sp = makeString(str,3);
 
-    x = x * 2;
-    f(&x);
-
-    cprint(x);
-
-
-    int y = 78;
+   printStringPart(sp);
 }
