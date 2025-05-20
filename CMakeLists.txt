@@ -1,7 +1,12 @@
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 3.16)
 project(threadsIndexingAndSearchProject C)
 
 set(CMAKE_C_STANDARD 11)
+
+# Dodaj ovo da bi podrazumevano bio Debug build ako nije postavljeno
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Debug)
+endif()
 
 file(GLOB SOURCES "*.c")
 add_executable(hw4-Devilbull ${SOURCES})
