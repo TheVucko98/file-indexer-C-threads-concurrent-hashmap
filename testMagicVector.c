@@ -1,10 +1,10 @@
 #include  <stdio.h>
 
 #include "magicVector.h"
-#include "mahicVectorTests.h"
+#include "testMagicVector.h"
 
 void testLowerBoundStringParts(){
-    MagicVector* m = makeMagicVector(NULL);
+    MagicVector* m = makeMagicVector(cmpStringPart);
 
 
     char s[] = "auild ciles fave aave written to: /home/darko/Desktop/OS_RAF_MilosPowerUser/dz4.1/hw4-Devilbull/build";

@@ -1,7 +1,7 @@
 #include  <stdio.h>
 
 #include "magicVector.h"
-#include "mahicVectorTests.h"
+#include "testMagicVector.h"
 
 int main(){
     testLowerBoundStringParts();

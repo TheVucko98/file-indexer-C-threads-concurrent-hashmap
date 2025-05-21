@@ -25,6 +25,14 @@ MagicVector* makeMagicVector(int (*cmp) (void*, void*)){
 }
 
 void insertSorted(MagicVector* m, void* data){
+     if(m->sz  == m->cap){
+        m->data = (void**) realloc(m->data,2*m->cap*sizeof(void*));
+        if(!m->data){
+            printf("pushBack-> \n realloc \n ||| failure of epic proportions!");
+            exit(-1);
+        }
+        m->cap = m->cap*2;
+    }
     int i = lowerBound(m,data);
     
     for (int j = m->sz; j >i; j--)
@@ -34,14 +42,7 @@ void insertSorted(MagicVector* m, void* data){
     
     m->data[i] = data;
     m->sz++;
-    if(m->sz  == m->cap){
-        m->data = (void**) realloc(m->data,2*m->cap*sizeof(void*));
-        if(!m->data){
-            printf("pushBack-> \n realloc \n ||| failure of epic proportions!");
-            exit(-1);
-        }
-        m->cap = m->cap*2;
-    }
+   
 }
 
 void freeMagicVector(MagicVector** mg, void (*freeData)(void *)){
@@ -75,7 +76,7 @@ int lowerBound(MagicVector* m,void * x ){
     int i;
     while(l <= d){
         i = (d-l)/2 + l;
-        int cmpVal = cmpStringPart(m->data[i],x);
+        int cmpVal = m->cmp(m->data[i],x);
     
         if(cmpVal >= 0){
             d = i  - 1;
