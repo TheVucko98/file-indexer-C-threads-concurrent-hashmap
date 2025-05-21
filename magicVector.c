@@ -26,12 +26,10 @@ MagicVector* makeMagicVector(int (*cmp) (void*, void*)){
 
 void insertSorted(MagicVector* m, void* data){
     int i = lowerBound(m,data);
-    void*old = m->data[i];
-    void* new;
-    for (int j = i; j < m->sz; j++)
-    {   new = old;
-        old = m->data[j+1];
-        m->data[j+1] = new;
+    
+    for (int j = m->sz; j >i; j--)
+    { 
+        m->data[j] = m->data[j-1];
     }
     
     m->data[i] = data;
