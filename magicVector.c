@@ -1,13 +1,14 @@
 #include "magicVector.h"
+#include <stdlib.h>
 
 
-magicVector* makeMagicVector(){
-    magicVector* mg = (magicVector*) malloc(sizeof(magicVector));
+MagicVector* makeMagicVector(int (*cmp) (void*, void*)){
+    MagicVector* mg = (MagicVector*) malloc(sizeof(MagicVector));
     if(!mg){
         return NULL;
     }
     mg->sz = 0;
-    mg->cap = 10;
+    mg->cap = 2;
     void** data = (void**) malloc(mg->cap*sizeof(void*));
     if(!data){
         free(mg);
@@ -18,12 +19,22 @@ magicVector* makeMagicVector(){
         data[i] = NULL;
     }
     mg->data = data;
+    mg->cmp = cmp;
     
     return mg;
 }
 
-void pushBack(magicVector* m, void* data){
-    m->data[m->sz] = data;
+void insertSorted(MagicVector* m, void* data){
+    int i = lowerBound(m,data);
+    void*old = m->data[i];
+    void* new;
+    for (int j = i; j < m->sz; j++)
+    {   new = old;
+        old = m->data[j+1];
+        m->data[j+1] = new;
+    }
+    
+    m->data[i] = data;
     m->sz++;
     if(m->sz  == m->cap){
         m->data = (void**) realloc(m->data,2*m->cap*sizeof(void*));
@@ -35,8 +46,8 @@ void pushBack(magicVector* m, void* data){
     }
 }
 
-void freeMagicVector(magicVector** mg, void (*freeData)(void *)){
-    magicVector* m = *mg;
+void freeMagicVector(MagicVector** mg, void (*freeData)(void *)){
+    MagicVector* m = *mg;
     for(int i = 0; i < m->sz; i++)
     {   
         if(freeData){
@@ -50,7 +61,7 @@ void freeMagicVector(magicVector** mg, void (*freeData)(void *)){
     
 }
 
-void* getDataAtIndex(magicVector* m,int ind){
+void* getDataAtIndex(MagicVector* m,int ind){
     void* data = NULL;
     if(ind < 0 || ind >= m->sz){
       return data;  
@@ -58,4 +69,23 @@ void* getDataAtIndex(magicVector* m,int ind){
     data = m->data[ind];
 
     return data;
+}
+
+
+int lowerBound(MagicVector* m,void * x ){
+    int l = 0, d = m->sz-1;
+    int i;
+    while(l <= d){
+        i = (d-l)/2 + l;
+        int cmpVal = cmpStringPart(m->data[i],x);
+    
+        if(cmpVal >= 0){
+            d = i  - 1;
+        }else{
+            l = i + 1;
+        }
+    }
+
+    return l;
+
 }

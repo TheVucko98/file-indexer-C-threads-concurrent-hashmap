@@ -5,13 +5,16 @@ typedef struct magicVector_
     void** data;
     int sz;
     int cap;
-}magicVector;
+    int (*cmp) (void*, void*);
+}MagicVector;
 
 
-magicVector* makeMagicVector();
+MagicVector* makeMagicVector(int (*cmp) (void*, void*));
 
-void pushBack(magicVector* m, void* data);
+void insertSorted(MagicVector* m, void* data); // Amortizovano O(1)
 
-void freeMagicVector(magicVector** mg, void (*freeData)(void *));
+void freeMagicVector(MagicVector** mg, void (*freeData)(void *));
 
-void* getDataAtIndex(magicVector* m, int ind);
+void* getDataAtIndex(MagicVector* m, int ind);
+
+int lowerBound(MagicVector* m,void * x );
