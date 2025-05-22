@@ -7,7 +7,7 @@ MagicVector* makeMagicVector(int (*cmp) (void*, void*),void (*print) (void*,void
         printf(" makeMagicVector Nisi dao komparator!\n");
         return NULL;
     }
-    if(printf == NULL ){
+    if(print == NULL ){
         printf("makeMagicVector Nisi dao printF!\n");
         return NULL;
     }
@@ -33,12 +33,17 @@ MagicVector* makeMagicVector(int (*cmp) (void*, void*),void (*print) (void*,void
 }
 
 void insertSorted(MagicVector* m, void* data){
+    if(!m || !data){
+        return;
+    }
      if(m->sz  == m->cap){
-        m->data = (void**) realloc(m->data,2*m->cap*sizeof(void*));
-        if(!m->data){
-            printf("pushBack-> \n realloc \n ||| failure of epic proportions!");
-            exit(-1);
+        void ** p = (void**) realloc(m->data,2*m->cap*sizeof(void*));
+        
+        if(!p){
+                printf("InsertSorted in Vector, no more memory on HEAP!\n");
+            return ;
         }
+        m->data =  p;
         m->cap = m->cap*2;
     }
     int i = lowerBound(m,data);
@@ -54,6 +59,9 @@ void insertSorted(MagicVector* m, void* data){
 }
 
 void freeMagicVector(MagicVector** mg, void (*freeData)(void *)){
+    if(!mg || !*mg || !freeData){
+        return;
+    }
     MagicVector* m = *mg;
     for(int i = 0; i < m->sz; i++)
     {   
@@ -69,8 +77,9 @@ void freeMagicVector(MagicVector** mg, void (*freeData)(void *)){
 }
 
 void* getDataAtIndex(MagicVector* m,int ind){
+    
     void* data = NULL;
-    if(ind < 0 || ind >= m->sz){
+    if(!m || ind < 0 || ind >= m->sz){
       return data;  
     }
     data = m->data[ind];
@@ -80,6 +89,9 @@ void* getDataAtIndex(MagicVector* m,int ind){
 
 
 int lowerBound(MagicVector* m,void * x ){
+    if(!m || !x){
+        return -1   ;
+    }
     int l = 0, d = m->sz-1;
     int i;
     while(l <= d){
@@ -98,7 +110,9 @@ int lowerBound(MagicVector* m,void * x ){
 }
 
 void printMagicVector(void* textBeforeString,MagicVector* m,void* textAterString){
-     
+     if(!m){
+        return;
+     }
 
     for (int i = 0; i < m->sz; i++)
     {
