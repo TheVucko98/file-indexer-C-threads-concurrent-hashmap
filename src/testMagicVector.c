@@ -152,8 +152,7 @@ void test3(){
     for (int i = 0; i < wordsVec->sz; i++) {
         freeWordAndSentences((WordAndSentences**)&wordsVec->data[i]);
     }
-    free(wordsVec->data);
-    free(wordsVec);
+    
 
     printf("\nSvi podaci uspešno oslobođeni.\n");
 

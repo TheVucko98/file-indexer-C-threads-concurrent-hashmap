@@ -24,4 +24,5 @@ int lowerBound(MagicVector* m,void * x );
 
 void printMagicVector(void* textBeforeString,MagicVector* m,void* textAterString);
 
+
 #endif

@@ -48,4 +48,40 @@ int cmpWordAndSentences(void* l, void *d){
         return cmpStringPart(ls,ds);
 }
 
-        
+WordAndSentences* makeWordAndSentencesAndAlloc(char* word, int wordLen, char* firstSentence, int sentenceLen) {
+    if (!word || wordLen <= 0 || !firstSentence || sentenceLen <= 0) {
+        return NULL;
+    }
+
+    MagicVector* sentences = makeMagicVector(cmpStringPart, printStringPart);
+    if (!sentences) {
+        return NULL;
+    }
+
+    StringPart* wordPart = makeStringPart(word, wordLen);
+    if (!wordPart) {
+        freeMagicVector(&sentences, freeStringPart);
+        return NULL;
+    }
+
+    if(sentenceLen > 0){
+        StringPart* sentencePart = makeStringPart(firstSentence, sentenceLen);
+        if (!sentencePart) {
+                freeMagicVector(&sentences, freeStringPart);
+                freeStringPart((void **)&wordPart);
+                return NULL;
+        }
+
+        insertSorted(sentences, sentencePart);
+    }
+
+    WordAndSentences* ws = makeWordAndSentences(wordPart, sentences);
+    if (!ws) {
+        freeMagicVector(&sentences, freeStringPart);
+        freeStringPart((void **)&wordPart);
+         // sentences cisti i sentence
+        return NULL;
+    }
+
+    return ws;
+}

@@ -12,6 +12,8 @@ typedef struct WordAndSentences_
 WordAndSentences* makeWordAndSentences(StringPart* word,
         MagicVector* sentences);
 
+WordAndSentences* makeWordAndSentencesAndAlloc(char* word, int wordLen, char* fristSentence, int sentenceLen);
+
 
 void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString);
 
