@@ -1,34 +1,46 @@
 #include  <stdio.h>
 
+#include "wordAndSenteces.h"
 #include "magicVector.h"
 #include "testMagicVector.h"
+#include <stdlib.h>
 
-void testLowerBoundStringParts(){
-    MagicVector* m = makeMagicVector(cmpStringPart);
+void testMagicVectorLowerBoundStringParts(){
+    MagicVector* m = makeMagicVector(cmpStringPart,printStringPart);
 
-
+    if(m == NULL){
+        exit(-1) ;
+    }
     char s[] = "auild ciles fave aave written to: /home/darko/Desktop/OS_RAF_MilosPowerUser/dz4.1/hw4-Devilbull/build";
-    insertSorted(m,makeString(&s[0],5));
-    insertSorted(m,makeString(&s[6],5));
-    insertSorted(m,makeString(&s[12],4));
-    insertSorted(m,makeString(&s[17],4));
+    insertSorted(m,makeStringPart(&s[0],5));
+    insertSorted(m,makeStringPart(&s[6],5));
+    insertSorted(m,makeStringPart(&s[12],4));
+    insertSorted(m,makeStringPart(&s[17],4));
 
     printf("Vector with size [%d] \n",m->cap);
     for (int i = 0; i < m->sz; i++)
     {
-        printStringPart(m->data[i]);
+        printStringPart(NULL,m->data[i],NULL);
         char *tmp = "b";
-        StringPart* tmpPart =makeString(tmp,1);
+        StringPart* tmpPart =makeStringPart(tmp,1);
         int j = lowerBound(m,tmpPart);
         if(j < m->sz){
             printf("   Finding string : ");
-            printStringPart(tmpPart);
+            printStringPart(NULL,tmpPart,NULL);
             printf("  ----> lowerBound found: ");
-            printStringPart(m->data[j]);
+            printStringPart(NULL,m->data[j],NULL);
         }
         free(tmpPart);
     }
-         
-    freeMagicVector(&m,free);
+    printMagicVector(NULL,m,"\n");
+    WordAndSentences* ws = makeWordAndSentences(makeStringPart(&s[22],7),m);
+
+    printWordAndSentences(ws);
+    freeWordAndSentences(&ws);
+    
    
+}
+
+void testMagicVector(){
+    testMagicVectorLowerBoundStringParts();
 }

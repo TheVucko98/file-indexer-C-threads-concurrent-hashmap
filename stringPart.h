@@ -1,3 +1,6 @@
+#ifndef STRING_PART_H
+#define STRING_PART_H
+
 #include <malloc.h>
 #include <stdio.h>
 #include "helperFunctions.h"
@@ -6,10 +9,12 @@ typedef struct StringPart_
 {
     char* stringStart;
     int len;
-}  StringPart;
+} StringPart;
 
-StringPart* makeString(char* stringStart, int len);
+StringPart* makeStringPart(char* stringStart, int len);
 
 int cmpStringPart(void *x, void *y);
 
-void printStringPart(StringPart* sp);
+void printStringPart(void* textBefore,void* s, void* textAter);
+
+#endif

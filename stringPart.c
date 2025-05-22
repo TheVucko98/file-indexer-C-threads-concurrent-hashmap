@@ -1,7 +1,7 @@
 #include "stringPart.h"
 
 
-StringPart* makeString(char* stringStart, int len){
+StringPart* makeStringPart(char* stringStart, int len){
     StringPart* sp = (StringPart*) malloc(sizeof(StringPart));
 
     sp->stringStart = stringStart;
@@ -11,10 +11,22 @@ StringPart* makeString(char* stringStart, int len){
 
 }
 
+void printStringPart(void* textBefore, void* s, void* textAter) {
+    StringPart* sp = (StringPart*)s;
+    
+    if (textBefore) {
+        printf("%s", (char*)textBefore);
+    }
 
-void printStringPart(StringPart* sp){
-    printf("%.*s\n", sp->len,sp->stringStart);
+    printf("%.*s", sp->len, sp->stringStart);
+
+    if (textAter) {
+        printf("%s", (char*)textAter);
+    } else {
+        printf("\n");
+    }
 }
+
 
 int cmpStringPart(void *x, void *y){
 

@@ -4,5 +4,5 @@
 #include "testMagicVector.h"
 
 int main(){
-    testLowerBoundStringParts();
+    testMagicVector();
 }

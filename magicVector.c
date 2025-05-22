@@ -2,7 +2,15 @@
 #include <stdlib.h>
 
 
-MagicVector* makeMagicVector(int (*cmp) (void*, void*)){
+MagicVector* makeMagicVector(int (*cmp) (void*, void*),void (*print) (void*,void*,void*)){
+    if(cmp == NULL ){
+        printf(" makeMagicVector Nisi dao komparator!\n");
+        return NULL;
+    }
+    if(printf == NULL ){
+        printf("makeMagicVector Nisi dao printF!\n");
+        return NULL;
+    }
     MagicVector* mg = (MagicVector*) malloc(sizeof(MagicVector));
     if(!mg){
         return NULL;
@@ -20,7 +28,7 @@ MagicVector* makeMagicVector(int (*cmp) (void*, void*)){
     }
     mg->data = data;
     mg->cmp = cmp;
-    
+    mg->print = print;
     return mg;
 }
 
@@ -87,4 +95,14 @@ int lowerBound(MagicVector* m,void * x ){
 
     return l;
 
+}
+
+void printMagicVector(void* textBeforeString,MagicVector* m,void* textAterString){
+     
+
+    for (int i = 0; i < m->sz; i++)
+    {
+        m->print(textBeforeString,m->data[i],textAterString);
+    }
+    
 }
