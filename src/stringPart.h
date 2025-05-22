@@ -17,4 +17,5 @@ int cmpStringPart(void *x, void *y);
 
 void printStringPart(void* textBefore,void* s, void* textAter);
 
+void freeStringPart(void** s);
 #endif

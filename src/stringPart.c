@@ -50,3 +50,10 @@ int cmpStringPart(void *x, void *y){
     if(l->len == d->len) return 0;
     return (l->len < d->len) ? -1 : 1;
 }
+
+
+void freeStringPart(void** s){
+    StringPart* sp = *s;
+    free(sp);
+    *s = NULL;
+}

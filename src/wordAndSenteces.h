@@ -13,7 +13,7 @@ WordAndSentences* makeWordAndSentences(StringPart* word,
         MagicVector* sentences);
 
 
-void printWordAndSentences(WordAndSentences* ws);
+void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString);
 
 
 void freeWordAndSentences(WordAndSentences** ws);

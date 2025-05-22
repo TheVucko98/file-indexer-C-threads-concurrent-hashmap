@@ -16,7 +16,7 @@ MagicVector* makeMagicVector(int (*cmp) (void*, void*),void (*print) (void*,void
 
 void insertSorted(MagicVector* m, void* data); // Amortizovano O(1)
 
-void freeMagicVector(MagicVector** mg, void (*freeData)(void *));
+void freeMagicVector(MagicVector** mg, void (*freeData)(void **));
 
 void* getDataAtIndex(MagicVector* m, int ind);
 

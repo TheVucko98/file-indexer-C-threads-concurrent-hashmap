@@ -15,10 +15,11 @@ WordAndSentences* makeWordAndSentences(StringPart* word, MagicVector* sentences)
         return ws;
 }
 
-void printWordAndSentences(WordAndSentences* ws){
-        if(!ws){
+void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString){
+        if(!wsp){
                 return;
         }
+        WordAndSentences* ws = (WordAndSentences*) wsp;
         char* newLine = "\n";
         printf("----------------Word and sentences in which it appears : \n");
         printf("Word : \n");
@@ -33,13 +34,18 @@ void freeWordAndSentences(WordAndSentences** ws){
         if(!ws || !*ws){
                 return;
         }
-        free((*ws)->word);
-        freeMagicVector(&(*ws)->sentences,free);
+        freeStringPart((void**)&(*ws)->word);
+        freeMagicVector(&(*ws)->sentences,freeStringPart);
         *ws = NULL;
 }
 
 int cmpWordAndSentences(void* l, void *d){
-        return cmpStringPart(((WordAndSentences*)l)->word,((WordAndSentences*)d)->word);
+        StringPart* ls = ((WordAndSentences*)l)->word;
+        StringPart* ds = ((WordAndSentences*)d)->word;
+
+        // printStringPart(NULL,ls,NULL);
+        // printStringPart(NULL,ds,NULL);
+        return cmpStringPart(ls,ds);
 }
 
         

@@ -58,7 +58,7 @@ void insertSorted(MagicVector* m, void* data){
    
 }
 
-void freeMagicVector(MagicVector** mg, void (*freeData)(void *)){
+void freeMagicVector(MagicVector** mg, void (*freeData)(void **)){
     if(!mg || !*mg || !freeData){
         return;
     }
@@ -66,9 +66,8 @@ void freeMagicVector(MagicVector** mg, void (*freeData)(void *)){
     for(int i = 0; i < m->sz; i++)
     {   
         if(freeData){
-            freeData(m->data[i]);
+            freeData(&m->data[i]);
         }
-        m->data[i] = NULL;
     }
     free(m->data);
     free(m);

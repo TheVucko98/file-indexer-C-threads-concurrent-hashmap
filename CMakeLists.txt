@@ -8,7 +8,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Debug)
 endif()
 
-file(GLOB SOURCES "*.c")
+file(GLOB SOURCES "src/*.c")
 add_executable(hw4-Devilbull ${SOURCES})
 
 target_link_libraries(hw4-Devilbull PRIVATE m pthread)
