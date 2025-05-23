@@ -5,6 +5,8 @@
 #include "testMagicVector.h"
 #include <stdlib.h>
 
+#include "bucket.h"
+
 void testMagicVectorLowerBoundStringParts(){
     MagicVector* m = makeMagicVector(cmpStringPart,printStringPart);
 
@@ -41,18 +43,26 @@ void testMagicVectorLowerBoundStringParts(){
    
 }
 
-void test2(){
+
+int jedan(void*l,void*d) {
+    return 1;
+}
+int minusJedan(void*l,void*d) {
+    return -1;
+}
+
+void test2(int (*cmp)(void*l,void*d)){
     printf("\n-------------test2-----------\n");
     char testWord[] = "test";
-    char sentence1[] = "This is sentence one.";
-    char sentence2[] = "Another sentence here.";
-    char sentence3[] = "Last test sentence.";
+    char sentence1[] = "This is sentence one._0";
+    char sentence2[] = "Another sentence here._1";
+    char sentence3[] = "Last test sentence._2";
 
     // Napravi StringPart za rec
     StringPart* wordPart = makeStringPart(testWord, strlen(testWord));
 
     // Napravi MagicVector za reci (sentences), koristi cmp i print za StringPart
-    MagicVector* sentences = makeMagicVector(cmpStringPart, printStringPart);
+    MagicVector* sentences = makeMagicVector(cmp, printStringPart);
 
     // Dodaj reci u sentences (ovde direktno napravimo StringPart za svaku rec)
     insertSorted(sentences, makeStringPart(sentence1, strlen(sentence1)));
@@ -78,7 +88,7 @@ void test2(){
 void test3(){
         printf("\n-------------test3-----------\n");
 
-      MagicVector* wordsVec = makeMagicVector(cmpWordAndSentences, printWordAndSentences);
+      Bucket* wordsVec = makeBucket();
 
     if (!wordsVec) {
         printf("Ne mogu da napravim MagicVector\n");
@@ -132,13 +142,12 @@ void test3(){
     WordAndSentences* ws3 = makeWordAndSentences(sp3, sentences3);
 
     // Ubaci u vector (ubacuje sortirano)
-    insertSorted(wordsVec, ws1);
-    insertSorted(wordsVec, ws2);
-    insertSorted(wordsVec, ws3);
+    insertSorted(wordsVec->words, ws1);
+    insertSorted(wordsVec->words, ws2);
+    insertSorted(wordsVec->words, ws3);
 
     // Ispisi ceo vector
-    printf("=== Svi WordAndSentences u MagicVector ===\n");
-    printMagicVector(NULL, wordsVec, NULL);
+    printBucket(wordsVec);
 
     // Test cmpWordAndSentences direktno
     printf("\nTest cmpWordAndSentences:\n");
@@ -149,19 +158,59 @@ void test3(){
     printf("cmp(ws3, ws2) = %d (expect <0 because 'apple' < 'hello')\n", cmpRes);
 
     // Oslobodi sve
-    for (int i = 0; i < wordsVec->sz; i++) {
-        freeWordAndSentences((WordAndSentences**)&wordsVec->data[i]);
-    }
-    
+    freeBucket(&wordsVec);
 
     printf("\nSvi podaci uspešno oslobođeni.\n");
 
 }
 
+void test4() {
+    printf("\n------------test4-----------\n");
+    Bucket* bucket = makeBucket();
+    if (!bucket) {
+        return;
+    }
+    char * reci = "pas, pas, macka, macka, auto, auto, voda, voda, knjiga, knjiga, \
+kafa, kafa, riba, riba, krov, krov, dom, dom, vetar, vetar";
+    char * recenice = "Pas laje noću. Pas voli kost. \
+        macka pije mleko. macka se igra. Auto je brz.\
+         Auto stoji vani. Voda je bistra. Voda teče nizbrdo. \
+        Knjiga je stara. Knjiga ima slike. Kafa miriše lepo. \
+        Kafa greje zimi.\ Riba pliva tiho.\ Riba skače visoko. \
+        Krov je crven. Krov curi kišu. \
+        Dom je miran.  Dom ima prozor. Vetar duva jako. Vetar nosi lišće.";
+    for (int i = 0,j = 0; i < strlen(reci) && j <strlen(recenice);  ) {
+        int wlen = 0;
+        char * word = reci + i;
+        while (i < strlen(reci) && reci[i] != ',') {
+            wlen++;
+            i++;
+        }
+        int slen = 0;
+        char * sent = recenice + j;
+        while (j < strlen(recenice) &&  recenice[j] != '.' ) {
+            slen++;
+            j++;
+        }
+        j++;slen++;
+        insertIntoBucket(bucket,word,wlen,sent,slen);
+        i += 2;
+        j += 1;
+    }
+
+    printBucket(bucket);
+
+    freeBucket(&bucket);
+}
+
 void testMagicVector(){
     testMagicVectorLowerBoundStringParts();
     printf("\n\n");
-    test2();
-    printf("\n\n");
-    test3();
+    test2(jedan);
+    test2(minusJedan);
+    test2(cmpStringPart);
+    // printf("\n\n");
+    // test3();
+    // printf("\n\n");
+    // test4();
 }

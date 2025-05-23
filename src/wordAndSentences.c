@@ -1,8 +1,7 @@
 #include "wordAndSenteces.h"
 
 WordAndSentences* makeWordAndSentences(StringPart* word, MagicVector* sentences){
-        WordAndSentences* ws;
-        ws = (WordAndSentences*) malloc(sizeof(WordAndSentences));
+        WordAndSentences* ws = (WordAndSentences*) malloc(sizeof(WordAndSentences));
         if(!ws){
                 return NULL;
         }
@@ -25,7 +24,7 @@ void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString
         printf("Word : \n");
         printStringPart("       ",ws->word, newLine);
         printf("sentences : \n");
-        printMagicVector("       ",ws->sentences,newLine);
+        printMagicVector(NULL,ws->sentences,newLine);
         printf("------------------------------------------------\n");
 }
 
@@ -49,7 +48,7 @@ int cmpWordAndSentences(void* l, void *d){
 }
 
 WordAndSentences* makeWordAndSentencesAndAlloc(char* word, int wordLen, char* firstSentence, int sentenceLen) {
-    if (!word || wordLen <= 0 || !firstSentence || sentenceLen <= 0) {
+    if (!word || wordLen <= 0 || !firstSentence || sentenceLen < 0) {
         return NULL;
     }
 

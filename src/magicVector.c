@@ -1,7 +1,11 @@
 #include "magicVector.h"
 #include <stdlib.h>
 
-
+// Ako mu dam:
+// cmp  ------->  po njemu radi insert
+// ako dam cmp koji uvek vraca :
+//   -1     -----  uvek na kraj stavlja novi_ELEMENT
+//    1     -------  uvek na pocetak stavlja novi_ELEMENT
 MagicVector* makeMagicVector(int (*cmp) (void*, void*),void (*print) (void*,void*,void*)){
     if(cmp == NULL ){
         printf(" makeMagicVector Nisi dao komparator!\n");
@@ -59,7 +63,7 @@ void insertSorted(MagicVector* m, void* data){
 }
 
 void freeMagicVector(MagicVector** mg, void (*freeData)(void **)){
-    if(!mg || !*mg || !freeData){
+    if(!mg || !*mg ){
         return;
     }
     MagicVector* m = *mg;
@@ -112,10 +116,15 @@ void printMagicVector(void* textBeforeString,MagicVector* m,void* textAterString
      if(!m){
         return;
      }
-
+    if (textBeforeString) {
+        printf("%s ",(char*) textBeforeString);
+    }
     for (int i = 0; i < m->sz; i++)
     {
-        m->print(textBeforeString,m->data[i],textAterString);
+        m->print("    ",m->data[i],NULL);
+    }
+    if (textAterString) {
+        printf("%s ",(char *) textAterString);
     }
     
 }

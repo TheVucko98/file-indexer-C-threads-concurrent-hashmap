@@ -28,6 +28,8 @@ Bucket* makeBucket(){
 
 }
 
+
+
 void insertIntoBucket(Bucket* b,char* fileWord, int wordLen, char* fristSentence, int sentenceLen){
     if (!fileWord || wordLen <= 0 || !fristSentence || sentenceLen <= 0) {
         return ;
@@ -84,6 +86,13 @@ WordAndSentences* findSentencesForWordInBucket(Bucket* b,char* fileWord, int wor
     
 
     return ret;
+}
+
+
+void printBucket(Bucket* b) {
+    pthread_mutex_lock(&b->lock);
+    printMagicVector("___________Bucket content : \n",b->words, "___________________\n");
+    pthread_mutex_unlock(&b->lock);
 }
 
 
