@@ -17,7 +17,7 @@ void insertIntoBucket(Bucket* b,char* word, int wordLen, char* fristSentence, in
 // ali pretpostavljam da samo hesh mapu ko brise zove ovo i to je 1 osoba
 // tj da je uradjeno ciscenje tek kada svi threadovi budu zavrsili
 void freeBucket(Bucket** bucket);
-// Zakljucava
+// Zakljucava bucket
 void printBucket(Bucket* bucket);
 // Poziva find koji zakljucava  i pravi duboku kopiju
 void printBucketForWord(Bucket* b, char* word, int wordLen);

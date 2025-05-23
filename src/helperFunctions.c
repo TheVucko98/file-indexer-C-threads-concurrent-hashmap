@@ -1,7 +1,94 @@
 #include "helperFunctions.h"
 #include <stdio.h>
 
-void cprint(int x){
-    printf("%d\n asdas\n", x);
-    printf("Aca!\n");
+
+#include <stdbool.h>
+
+
+
+
+
+
+bool isComposite[MAX_NUMBER_BUCKETS +1]; // false znači prost
+bool isSieveInitialized = false;
+void initSieve() {
+    for (int i = 2; i * i <= MAX_NUMBER_BUCKETS; ++i) {
+        if (!isComposite[i]) {
+            for (int j = i * i; j <= MAX_NUMBER_BUCKETS; j += i)
+                isComposite[j] = true;
+        }
+    }
+    isSieveInitialized = true;
+}
+
+int nextPrime(int n) {
+    if (n < 2) return 2;
+    for (int i = n; i <= MAX_NUMBER_BUCKETS; ++i) {
+        if (!isComposite[i]) return i;
+    }
+    return -1; // izvan granice
+}
+
+
+
+
+
+
+char* copyStringAndAllocateIt(const char* s,int maxSz){
+    unsigned len = strlen(s);
+    if(len > maxSz){
+        len = maxSz;
+    }
+    //
+    char* str =( char*) malloc((len+1)*sizeof (char));
+    if(!str){
+        return  NULL;
+    }
+    memcpy(str,s,len);
+    str[len] = '\0';
+
+    return str;
+}
+
+
+long getFileSize(const char* fileName) {
+    struct stat st;
+    if (stat(fileName, &st) == 0) {
+        return st.st_size; // veličina fajla u bajtovima
+    }
+    return -1;
+}
+// Moram da  imam " buff char[256]" u koji upusujem putanju, da ne morao da se bakcem sa malloc i free
+void makePathForFileForCurrentProject(const char* fname, char* buf, size_t bufsize) {
+    const char* prefix = "../data/";
+    snprintf(buf, bufsize-1, "%s%s", prefix, fname);
+    buf[bufsize-1] = '\0';
+}
+
+
+// Heapsov zakon
+int estimateUniqueWords(long fileSizeBytes) {
+    long totalWords = fileSizeBytes / 6;
+    int nbmr= (int)(20 * sqrt((double)totalWords));
+    if (fileSizeBytes/(1.*nbmr) < 6) {
+        nbmr = fileSizeBytes/18;
+    }
+    return nbmr;
+}
+int estimateNumberOfBuckets(const char* fileName) {
+    if (!isSieveInitialized) {
+        initSieve();
+    }
+    long fileSizeBytes = getFileSize(fileName);
+    if (fileSizeBytes == -1) {
+        return -1;
+    }
+    int uniqueWords = estimateUniqueWords(fileSizeBytes);
+    int approxNumberOfUniqueWords = (int)(uniqueWords / 0.75);
+    if (approxNumberOfUniqueWords >= MAX_NUMBER_BUCKETS) {
+        approxNumberOfUniqueWords = MAX_NUMBER_BUCKETS;
+    }else {
+        approxNumberOfUniqueWords = nextPrime(approxNumberOfUniqueWords);
+    }
+    return approxNumberOfUniqueWords;
 }
