@@ -91,10 +91,15 @@ WordAndSentences* findSentencesForWordInBucket(Bucket* b,char* fileWord, int wor
 
 void printBucket(Bucket* b) {
     pthread_mutex_lock(&b->lock);
-    printMagicVector("___________Bucket content : \n",b->words, "___________________\n");
+    printMagicVector("_________________________Bucket content : \n\n",b->words, "_________________________________________________________\n");
     pthread_mutex_unlock(&b->lock);
 }
-
+int isEmptyBucket(Bucket* bucket) {
+    if (bucket->words->sz == 0) {
+        return 1;
+    }
+    return 0;
+}
 
 void printBucketForWord(Bucket* b, char* word, int wordLen) {
     if (!b || !word || wordLen <= 0) return;
@@ -112,7 +117,7 @@ void printBucketForWord(Bucket* b, char* word, int wordLen) {
 void freeBucket(Bucket** bucket){
     if(!bucket || !*bucket) return;
     Bucket* b = *bucket;
-    freeMagicVector(&(b->words), freeWordAndSentences);
+    freeMagicVector(&(b->words), freeWordAndSentencesAdapter);
     pthread_mutex_destroy(&b->lock);
     free(b);
     *bucket = NULL;

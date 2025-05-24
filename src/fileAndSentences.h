@@ -11,11 +11,10 @@
 typedef struct fileAndSentences_ {
     char* fileName;
     MagicVector* arrayOfSentences;// char* tj recenice fajla sa '\0' i to alocirane
-    char* rawFileContent;
 } fileAndSentences;
 
 fileAndSentences* createFileAndSentences(const char* fileName);
-
-void freeFileAndSentences(fileAndSentences* file);
-
+int  readFileinBuffer(char** buffer, const char* realRelativePathFoFile);
+void freeFileAndSentences(fileAndSentences** file);
+unsigned long numberOfSentencesInFSstructure(fileAndSentences* fs);
 #endif //FILEANDSENTENCES_H

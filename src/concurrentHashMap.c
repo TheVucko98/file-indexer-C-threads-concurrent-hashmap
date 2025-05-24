@@ -4,11 +4,11 @@
 
 
 // Dan Bernstein, made
-unsigned int getHash(const char *s) {
+unsigned int getHash(const char *s,int wordLength) {
     unsigned int h = 5381;
     unsigned int c;
 
-    while ((c = *s++))
+    while (wordLength-- && (c = *s++))
         h = ((h << 5) + h) + c; // h * 33 + c
 
     return h;
@@ -17,14 +17,14 @@ unsigned int getHash(const char *s) {
 
 
 
-
+// prima relative path u odnosu na "data folder"
 MapH* allocMap(const char* fileName__){
     if(!fileName__){
         return NULL;
     }
     char fileName_[256];
    //
-    makePathForFileForCurrentProject(fileName__,fileName_,sizeof(fileName_));
+    makeAbsolutePathNoMatterIDE(fileName__,fileName_,sizeof(fileName_));
     int bucketSize = estimateNumberOfBuckets(fileName_);
     if (bucketSize == -1) {
         return NULL;
@@ -57,7 +57,7 @@ MapH* allocMap(const char* fileName__){
 
 void insertIntoMap(const MapH* map,char* word, int wordLen, char* firstSentence, int sentenceLen)
 {
-    unsigned int hashID = getHash(word) % map->bucketSize;
+    unsigned int hashID = getHash(word,wordLen) % map->bucketSize;
     Bucket* bucket = map->entries[hashID];
     insertIntoBucket(bucket, word, wordLen, firstSentence, sentenceLen);
 }
@@ -68,12 +68,17 @@ void printMap(MapH* map) {
     if (!map || !map->entries) return;
     printf("\n Map CONTENT for file -> | %s | \n\n", map->fileName);
     for (int i = 0; i < map->bucketSize; ++i) {
-        printf("--------Bucket %d. : --------------\n\n", i);
 
-        printBucket(map->entries[i]);
+        Bucket* bucket = map->entries[i];
+        if (!isEmptyBucket(bucket)) {
+            printf("--------Bucket %d. : --------------\n\n", i);
+            printBucket(bucket);
+            printf("\n");
+        }
 
 
-        printf("\n");
+
+
     }
 }
 

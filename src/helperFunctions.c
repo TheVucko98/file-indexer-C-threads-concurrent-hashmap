@@ -34,7 +34,7 @@ int nextPrime(int n) {
 
 
 
-char* copyStringAndAllocateIt(const char* s,int maxSz){
+char* copyStringAndAllocateIt(const char* s,unsigned long maxSz){
     unsigned len = strlen(s);
     if(len > maxSz){
         len = maxSz;
@@ -50,19 +50,47 @@ char* copyStringAndAllocateIt(const char* s,int maxSz){
     return str;
 }
 
-
+int isEndOfSentence(char c) {
+    if (c == '.' || c == '!' || c == '?') {
+        return 1;
+    }
+    return 0;
+}
+int jedan(void*l,void*d) {
+    return 1;
+}
+int minusJedan(void*l,void*d) {
+    return -1;
+}
 long getFileSize(const char* fileName) {
     struct stat st;
+    char cwd[256];
+getcwd(cwd, sizeof(cwd));
+printf("cwd = %s\n", cwd);
+
     if (stat(fileName, &st) == 0) {
         return st.st_size; // veličina fajla u bajtovima
     }
+    
     return -1;
 }
-// Moram da  imam " buff char[256]" u koji upusujem putanju, da ne morao da se bakcem sa malloc i free
-void makePathForFileForCurrentProject(const char* fname, char* buf, size_t bufsize) {
-    const char* prefix = "../data/";
-    snprintf(buf, bufsize-1, "%s%s", prefix, fname);
-    buf[bufsize-1] = '\0';
+void makeAbsolutePathNoMatterIDE(const char* fname, char* buf, size_t bufsize) {
+    char cwd[PATH_MAX];
+    if (getcwd(cwd, sizeof(cwd)) == NULL) {
+        perror("getcwd");
+        buf[0] = '\0';
+        return;
+    }
+
+    // Proveravamo da li smo u cmake-build-debug folderu
+    const char* build_folder = "/cmake-build-debug";
+    char* found = strstr(cwd, build_folder);
+    if (found && found == cwd + strlen(cwd) - strlen(build_folder)) {
+        // skraćujemo cwd na roditeljski direktorijum
+        *found = '\0';
+    }
+
+    snprintf(buf, bufsize, "%s/data/%s", cwd, fname);
 }
 
 

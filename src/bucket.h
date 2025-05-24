@@ -9,6 +9,7 @@ typedef struct bucket_
     MagicVector* words; // WordAndSentences*  <---- data
     pthread_mutex_t lock;
 }Bucket;
+int isEmptyBucket(Bucket* bucket);
 // Pravi prazan bucket
 Bucket* makeBucket();
 // Zaljucava bucket

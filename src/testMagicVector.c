@@ -3,6 +3,8 @@
 #include "wordAndSenteces.h"
 #include "magicVector.h"
 #include "testMagicVector.h"
+#include "concurrentHashMap.h"
+#include "fileAndSentences.h"
 #include <stdlib.h>
 
 #include "bucket.h"
@@ -44,12 +46,6 @@ void testMagicVectorLowerBoundStringParts(){
 }
 
 
-int jedan(void*l,void*d) {
-    return 1;
-}
-int minusJedan(void*l,void*d) {
-    return -1;
-}
 
 void test2(int (*cmp)(void*l,void*d)){
     printf("\n-------------test2-----------\n");
@@ -170,15 +166,19 @@ void test4() {
     if (!bucket) {
         return;
     }
-    char * reci = "pas, pas, macka, macka, auto, auto, voda, voda, knjiga, knjiga, \
-kafa, kafa, riba, riba, krov, krov, dom, dom, vetar, vetar";
-    char * recenice = "Pas laje noću. Pas voli kost. \
-        macka pije mleko. macka se igra. Auto je brz.\
-         Auto stoji vani. Voda je bistra. Voda teče nizbrdo. \
-        Knjiga je stara. Knjiga ima slike. Kafa miriše lepo. \
-        Kafa greje zimi.\ Riba pliva tiho.\ Riba skače visoko. \
-        Krov je crven. Krov curi kišu. \
-        Dom je miran.  Dom ima prozor. Vetar duva jako. Vetar nosi lišće.";
+    char * reci = "pas, pas, macka, macka, auto, auto, voda, voda, knjiga, knjiga, "
+"kafa, kafa, riba, riba, krov, krov, dom, dom, vetar, vetar";
+    char * recenice =
+    "Pas laje noću. Pas voli kost. "
+    "macka pije mleko. macka se igra. "
+    "Auto je brz. Auto stoji vani. "
+    "Voda je bistra. Voda teče nizbrdo. "
+    "Knjiga je stara. Knjiga ima slike. "
+    "Kafa miriše lepo. Kafa greje zimi. "
+    "Riba pliva tiho. Riba skače visoko. "
+    "Krov je crven. Krov curi kišu. "
+    "Dom je miran. Dom ima prozor. "
+    "Vetar duva jako. Vetar nosi lišće.";
     for (int i = 0,j = 0; i < strlen(reci) && j <strlen(recenice);  ) {
         int wlen = 0;
         char * word = reci + i;
@@ -203,14 +203,56 @@ kafa, kafa, riba, riba, krov, krov, dom, dom, vetar, vetar";
     freeBucket(&bucket);
 }
 
+void test5(const char* relativePath) {
+    printf("\n------------test5-----------\n");
+    char* buffer;
+    char* fileName = relativePath;
+    fileAndSentences* fs =createFileAndSentences(fileName);
+    //printMagicVector("\n",fs->arrayOfSentences,"\n");
+
+    MapH* m = allocMap(fileName);
+    char* wordStart = NULL;
+    int wlen = 0;
+    for (int i = 0; i < numberOfSentencesInFSstructure(fs); ++i) {
+        char* sent=(char*)getDataAtIndex(fs->arrayOfSentences,i);
+        int ind = 0;
+        int end = ind;
+        while (!isEndOfSentence(sent[end])) {
+            if (sent[end] == ' ') {
+                wordStart = sent+ind;
+                wlen = end-ind;
+                insertIntoMap(m,wordStart , wlen,sent,strlen(sent));
+                ind = end;
+                while (!isEndOfSentence(sent[ind]) && sent[ind] == ' ') {
+                    ind++;
+                }
+                end = ind;
+            }else {
+                end++;
+            }
+        }
+        wordStart = sent+ind;
+        wlen = end-ind;
+        insertIntoMap(m,wordStart , wlen,sent,strlen(sent));
+
+    }
+    //printMap(m);
+    freeMap(&m);
+    printf("m adress after free = %p\n",m);
+    freeFileAndSentences(&fs);
+    printf("fs adress after free = %p\n",fs);
+}
+
 void testMagicVector(){
-    testMagicVectorLowerBoundStringParts();
-    printf("\n\n");
-    test2(jedan);
-    test2(minusJedan);
-    test2(cmpStringPart);
+    // testMagicVectorLowerBoundStringParts();
+    // printf("\n\n");
+    // test2(jedan);
+    // test2(minusJedan);
+    // test2(cmpStringPart);
     // printf("\n\n");
     // test3();
     // printf("\n\n");
     // test4();
+    // printf("\n");
+    test5("file4.txt");
 }

@@ -19,7 +19,7 @@ void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString
 
 
 void freeWordAndSentences(WordAndSentences** ws);
-
+void freeWordAndSentencesAdapter(void **data);
 int cmpWordAndSentences(void* l, void *d);
 
 #endif

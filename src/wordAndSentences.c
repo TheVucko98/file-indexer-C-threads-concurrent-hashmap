@@ -20,14 +20,16 @@ void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString
         }
         WordAndSentences* ws = (WordAndSentences*) wsp;
         char* newLine = "\n";
-        printf("----------------Word and sentences in which it appears : \n");
+        printf("                        Word and sentences in which it appears : \n");
         printf("Word : \n");
         printStringPart("       ",ws->word, newLine);
         printf("sentences : \n");
-        printMagicVector(NULL,ws->sentences,newLine);
-        printf("------------------------------------------------\n");
+        printMagicVector(NULL,ws->sentences,NULL);
+        printf("                                                \n");
 }
-
+void freeWordAndSentencesAdapter(void **data) {
+    freeWordAndSentences((WordAndSentences**)data);
+}
 
 void freeWordAndSentences(WordAndSentences** ws){
         if(!ws || !*ws){

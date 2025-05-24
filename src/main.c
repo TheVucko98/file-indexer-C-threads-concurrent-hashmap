@@ -1,7 +1,9 @@
 #include  <stdio.h>
 
-#include "magicVector.h"
 #include "testMagicVector.h"
+
+#include "fileAndSentences.h"
+#include "concurrentHashMap.h"
 
 int main(){
     testMagicVector();

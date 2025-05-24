@@ -5,14 +5,25 @@
 #include <string.h>
 #include <math.h>
 #include <sys/stat.h>
+#include <unistd.h>   // za getcwd
+#include <limits.h>   // za PATH_MAX, ako želiš veći buffer
+#include <unistd.h>  // getcwd
+#include <string.h>
+#include <stdio.h>
+#include <limits.h>
 
-char* copyStringAndAllocateIt(const char* s,int maxSz);
+char* copyStringAndAllocateIt(const char* s,unsigned long maxSz);
 
-void makePathForFileForCurrentProject(const char* fname, char* buf, size_t bufsize);
+void makeAbsolutePathNoMatterIDE(const char* fname, char* buf, size_t bufsize);
 
 int estimateNumberOfBuckets(const char* fileName) ;
 long getFileSize(const char* fileName) ;
 
+int isEndOfSentence(char c);
+
+
+int jedan(void*l,void*d);
+int minusJedan(void*l,void*d);
 
 
 #endif
