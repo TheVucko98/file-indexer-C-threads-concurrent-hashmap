@@ -3,18 +3,24 @@
 #ifndef CONCURRENTHASHMAP_H
 #define CONCURRENTHASHMAP_H
 #include "bucket.h"
-
+#include "fileAndSentences.h"
+#include <pthread.h>
   typedef struct  mapHt{
       Bucket** entries;
       char* fileName;
       int bucketSize;
+      fileAndSentences* fs;
   }MapH;
 
 
 
 MapH* allocMap(const char* fileName__);
 
+int indexFileAndWriteInfoIntoMapUsingNumberOfThreads(MapH* mapH,int n);
+
 void insertIntoMap(const MapH* map,char* word, int wordLen, char* firstSentence, int sentenceLen);
+
+WordAndSentences* findWordAndSentencesInMap(const MapH* map, char* word);
 
 void printMap(MapH* map);
 

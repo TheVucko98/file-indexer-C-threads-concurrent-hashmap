@@ -1,5 +1,5 @@
 #include "wordAndSenteces.h"
-
+MagicVector* censoredWords = NULL;
 WordAndSentences* makeWordAndSentences(StringPart* word, MagicVector* sentences){
         WordAndSentences* ws = (WordAndSentences*) malloc(sizeof(WordAndSentences));
         if(!ws){
@@ -11,18 +11,33 @@ WordAndSentences* makeWordAndSentences(StringPart* word, MagicVector* sentences)
         }
         ws->word = word;
         ws->sentences = sentences;
+    ws->occuranceNumber = 1;
+    ws->fileName = NULL;
         return ws;
 }
 
 void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString){
+
         if(!wsp){
                 return;
         }
+
         WordAndSentences* ws = (WordAndSentences*) wsp;
         char* newLine = "\n";
+        if (ws->fileName != NULL) {
+            printf("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n    %s   \n\n\n", ws->fileName);
+        }
         printf("                        Word and sentences in which it appears : \n");
         printf("Word : \n");
+
+    if (ws->occuranceNumber !=0) {
+        printStringPart("       ",ws->word, "");
+        printf("   , occurs : %d times\n", ws->occuranceNumber);
+
+    }else {
         printStringPart("       ",ws->word, newLine);
+
+    }
         printf("sentences : \n");
         printMagicVector(NULL,ws->sentences,NULL);
         printf("                                                \n");

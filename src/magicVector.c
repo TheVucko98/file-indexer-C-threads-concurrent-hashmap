@@ -90,7 +90,7 @@ void* getDataAtIndex(MagicVector* m,int ind){
     return data;
 }
 
-
+// Ako vrati l == sz, nema ga u vektoru zasigurno
 int lowerBound(MagicVector* m,void * x ){
     if(!m || !x){
         return -1   ;
@@ -121,7 +121,7 @@ void printMagicVector(void* textBeforeString,MagicVector* m,void* textAterString
     }
     for (int i = 0; i < m->sz; i++)
     {
-        m->print("    ",m->data[i],NULL);
+        m->print("--->\n",m->data[i],NULL);
     }
     if (textAterString) {
         printf("%s ",(char *) textAterString);

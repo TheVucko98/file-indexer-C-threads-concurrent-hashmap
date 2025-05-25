@@ -4,23 +4,24 @@
 
 #include "concurrentHashMap.h"
 
-    int  readFileinBuffer(char** buffer, const char* realRelativePathFoFile) {
-        long sz = getFileSize(realRelativePathFoFile);
+    // Sent only variable that is not allocated, it will alocate
+    int  readFileinBuffer(char** buffer, const char* absPath) {
+        long sz = getFileSize(absPath);
         if (sz == -1) {
             return -1;
         }
-        printf("A");
+
         char* fileBuffer = (char*) malloc((1+sz)*sizeof(char));
         if (fileBuffer == NULL) {
             return -1;
         }
         //
-        FILE* f = fopen(realRelativePathFoFile, "rb");
-        printf("fd = %d\n",f->_fileno);
+        FILE* f = fopen(absPath, "rb");
         if (!f) {
             free(fileBuffer);
             return -1;
         }
+        //printf("fd = %d\n",f->_fileno);
 
         size_t bytesRead = fread(fileBuffer, 1, sz, f);
         fclose(f);
@@ -37,11 +38,12 @@
     }
     // Vraca recenicu ALOCIRANU po recenicu dok ne dodje do poslenje recenice u baferu ili kraja samog bafera
     // Ako je kraj ili greska ----> NULL vraca
-    char * getNextSentence(const char* fileContent,unsigned long * i, unsigned long  fileLen) {
+    char * getNextSentence(const char* fileContent,unsigned long * i, unsigned long  fileLen, unsigned long * sentenceLen) {
         // Prekosci sva prazna polja pre recenice
         while ((*i) < fileLen && isspace(fileContent[*i])) {
                 *i += 1;
         }
+        unsigned long startIndex = *i;
         char* pStart =(char*) fileContent+*i;
         unsigned long sentLen = 0;
         int sentEnded = 0;
@@ -57,7 +59,9 @@
         }
         if (sentEnded) {
             // alloc it and return it
-            char* sentence = copyStringAndAllocateIt(pStart,sentLen);
+            char* sentence = pStart;
+
+            *sentenceLen = *i - startIndex;
             if (sentence != NULL) {
                 return sentence;
             }
@@ -66,28 +70,35 @@
         return NULL;
 
     }
-    // Svaka recenica je alocirana i ima kraj kao '\0'
+    // Svaka recenica je pokazivac na fileContentWherePointerPointTo i ima kraj kao '\0' koji je vestacki dodat
     void takeFileContentAndVectorAndAddSentences(const char* fileContent,  MagicVector* mv) {
         if (fileContent == NULL || mv == NULL) {
             return;
         }
         unsigned long i = 0;
+
         unsigned long fileLen = strlen(fileContent);
-        char * sentence = getNextSentence(fileContent,&i,fileLen);
-        while (sentence != NULL) {
-            insertSorted(mv,sentence);
-            sentence = getNextSentence(fileContent,&i,fileLen);
+        unsigned long sentLen;
+        char * sentStart = getNextSentence(fileContent,&i,fileLen,&sentLen);
+        while (sentStart != NULL) {
+
+
+            StringPart* sp = makeStringPart(sentStart, sentLen);
+            if (sp) {
+                insertSorted(mv,sp);
+            }
+
+
+            sentStart = getNextSentence(fileContent,&i,fileLen,&sentLen);
         }
     }
 
-    void printString(void *bef, void *str, void *after) {
-        printf("Sentence :   %s\n", (char *) str);
-    }
+
 
 
 
     MagicVector*  makeArrayOfSentencesFromRawFileCOntentAndAllocateEachSentence(const char *fileContent) {
-        MagicVector* mv = makeMagicVector(minusJedan,printString);
+        MagicVector* mv = makeMagicVector(minusJedan,printStringPart);
         if (mv == NULL) {
             return NULL;
         }
@@ -120,26 +131,22 @@
             return NULL;
         }
 
+        fs->fileContentWherePointerPointTo = fileContent;
 
         fs->arrayOfSentences = makeArrayOfSentencesFromRawFileCOntentAndAllocateEachSentence(fileContent);
         if (!fs->arrayOfSentences) {
-
             free(fs->fileName);
-
+            free(fs->fileContentWherePointerPointTo);
             free(fs);
             return NULL;
         }
-        free(fileContent);
         return fs;
     }
 
 
-    void freeM(void** b){
-        free(*b);
-        *b = NULL;
-    }
+
 // -1 ako je null sta je dato
-unsigned long numberOfSentencesInFSstructure(fileAndSentences* fs) {
+unsigned long numberOfSentencesInFSstructure(const fileAndSentences* fs) {
         if (fs) {
             return fs->arrayOfSentences->sz;
         }
@@ -148,8 +155,8 @@ unsigned long numberOfSentencesInFSstructure(fileAndSentences* fs) {
     void freeFileAndSentences(fileAndSentences **file) {
         fileAndSentences* fs = *file;
         free(fs->fileName);
-        freeMagicVector(&fs->arrayOfSentences,freeM);
-
+        freeMagicVector(&fs->arrayOfSentences,freeStringPart);
+        free(fs->fileContentWherePointerPointTo);
         free(fs);
         *file = NULL;
 

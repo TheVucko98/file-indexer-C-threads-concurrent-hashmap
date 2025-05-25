@@ -4,8 +4,10 @@
 
 typedef struct WordAndSentences_
 {
+    char* fileName; // Samo za serach ga koristim
     StringPart* word;
     MagicVector* sentences; // StringPart* <=== data
+    int occuranceNumber; // za brojanje koliko recenica za word
 }WordAndSentences;
 
 

@@ -12,6 +12,8 @@
 #include <stdio.h>
 #include <limits.h>
 
+#include "magicVector.h"
+
 char* copyStringAndAllocateIt(const char* s,unsigned long maxSz);
 
 void makeAbsolutePathNoMatterIDE(const char* fname, char* buf, size_t bufsize);

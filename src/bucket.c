@@ -45,6 +45,7 @@ void insertIntoBucket(Bucket* b,char* fileWord, int wordLen, char* fristSentence
         freeWordAndSentences(&ws);
         StringPart* sentence = (StringPart*) makeStringPart(fristSentence,sentenceLen);
         if(sentence){
+            ((WordAndSentences*)b->words->data[i])->occuranceNumber++;
             insertSorted(((WordAndSentences*)(b->words->data[i]))->sentences,sentence);
         }
         
@@ -79,7 +80,10 @@ WordAndSentences* findSentencesForWordInBucket(Bucket* b,char* fileWord, int wor
         }
         
 
+    }else {
+        return ret;
     }
+    ws->occuranceNumber = ((WordAndSentences*)(b->words->data[i]))->occuranceNumber;
     ret = ws;
     pthread_mutex_unlock(&b->lock);
     

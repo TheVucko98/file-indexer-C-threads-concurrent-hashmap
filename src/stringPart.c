@@ -10,7 +10,7 @@ StringPart* makeStringPart(char* stringStart, int len){
     return sp;
 
 }
-
+// Ako das null stavlja newLine na kraj i nista na pocetak
 void printStringPart(void* textBefore, void* s, void* textAter) {
     StringPart* sp = (StringPart*)s;
     

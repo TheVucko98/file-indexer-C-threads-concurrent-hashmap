@@ -3,10 +3,13 @@
 #include "wordAndSenteces.h"
 #include "magicVector.h"
 #include "testMagicVector.h"
+
+#include <ctype.h>
+
 #include "concurrentHashMap.h"
 #include "fileAndSentences.h"
 #include <stdlib.h>
-
+#include "vectorMapsForIndexedFiles.h"
 #include "bucket.h"
 
 void testMagicVectorLowerBoundStringParts(){
@@ -202,28 +205,41 @@ void test4() {
 
     freeBucket(&bucket);
 }
-
-void test5(const char* relativePath) {
+// Napravi niz recnica iz fajla
+// Ubaci u mapu
+// Nadji zeljenu rec u mapi
+void test5(char* relativePath, char* tword) {
     printf("\n------------test5-----------\n");
-    char* buffer;
+
     char* fileName = relativePath;
     fileAndSentences* fs =createFileAndSentences(fileName);
-    //printMagicVector("\n",fs->arrayOfSentences,"\n");
-
+    // StringPart* sp;
+    //  for (int i = 0; i < fs->arrayOfSentences->sz; ++i) {
+    //       sp = (StringPart*) getDataAtIndex(fs->arrayOfSentences,i);
+    //      printStringPart(NULL,sp,NULL);
+    //  }
+    printf("Mapa krece : \n");
     MapH* m = allocMap(fileName);
     char* wordStart = NULL;
     int wlen = 0;
     for (int i = 0; i < numberOfSentencesInFSstructure(fs); ++i) {
-        char* sent=(char*)getDataAtIndex(fs->arrayOfSentences,i);
+        StringPart* sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,i);
         int ind = 0;
         int end = ind;
-        while (!isEndOfSentence(sent[end])) {
-            if (sent[end] == ' ') {
-                wordStart = sent+ind;
+        while (!isEndOfSentence(sp->stringStart[end])) {
+            if (sp->stringStart[end] == ' ') {
+                wordStart = sp->stringStart+ind;
                 wlen = end-ind;
-                insertIntoMap(m,wordStart , wlen,sent,strlen(sent));
+                while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
+                    wlen--;
+                }
+                if (wlen != 0) {
+
+                    insertIntoMap(m,wordStart , wlen,sp->stringStart,sp->len);
+                }
+
                 ind = end;
-                while (!isEndOfSentence(sent[ind]) && sent[ind] == ' ') {
+                while (!isEndOfSentence(sp->stringStart[ind]) && sp->stringStart[ind] == ' ') {
                     ind++;
                 }
                 end = ind;
@@ -231,19 +247,104 @@ void test5(const char* relativePath) {
                 end++;
             }
         }
-        wordStart = sent+ind;
+        wordStart = sp->stringStart+ind;
         wlen = end-ind;
-        insertIntoMap(m,wordStart , wlen,sent,strlen(sent));
+        // Skidanje , i slicnih cuda sa kraja, zelim bez "rec, ili rec: itd" samo "rec"
+
+        while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
+            wlen--;
+        }
+        if (wlen == 0) {
+            continue;
+        }
+        insertIntoMap(m,wordStart , wlen,sp->stringStart,sp->len);
 
     }
-    //printMap(m);
-    freeMap(&m);
-    printf("m adress after free = %p\n",m);
+   WordAndSentences* ws =findWordAndSentencesInMap(m,tword);
+    if (ws == NULL) {
+        printf("Word : %s, occurs : 0 times\n\n", tword);
+    }else {
+        printWordAndSentences("!!",ws,NULL);
+        freeWordAndSentences(&ws);
+    }
+   freeMap(&m);
     freeFileAndSentences(&fs);
-    printf("fs adress after free = %p\n",fs);
+   printf("m adress after free = %p\n",m);
+   printf("fs adress after free = %p\n",fs);
+}
+// Isto ko test 6 samo sto sa nitima
+void test6(char* relativePath, char* tword) {
+    printf("\n------------test6-----------\n");
+    MapH* m = allocMap(relativePath);
+    indexFileAndWriteInfoIntoMapUsingNumberOfThreads(m,4);
+    WordAndSentences* ws =findWordAndSentencesInMap(m,tword);
+    if (ws == NULL) {
+        printf("Word : %s, occurs : 0 times\n\n", tword);
+    }else {
+        printWordAndSentences("!!",ws,NULL);
+        freeWordAndSentences(&ws);
+    }
+
+    freeMap(&m);
+    printf("adress of Map should be NULL : %p\n", m);
+}
+
+
+
+void test7( char* tword) {
+    printf("\n------------test7-----------\n");
+    int n = 6;
+    int threadNumer = 4;
+    MagicVector* m = makeMagicVector(minusJedan,printStringPart); // Njegove mape cisti niz mapa vm
+    char word[] = "file1.txt";
+    for (int i = 0; i < n; ++i) {
+
+        insertSorted(m,allocMap(word));
+        word[4]++;
+    }
+    for (int i = 0; i < n; ++i) {
+        indexFileAndWriteInfoIntoMapUsingNumberOfThreads(getDataAtIndex(m,i),threadNumer);
+    }
+    VectorMapForIndexedFiles* vm = makeVectorMapForIndexedFiles();
+    for (int i = 0; i < n; ++i) {
+        insertNewMapAtTheEndOfVectorMapForIndexedFiles(vm,getDataAtIndex(m,i));
+    }
+    MagicVector* mws = returnWordsAndSentencesPerMapInVectorOfMapsSortedDescendingByOccur(vm,tword);
+    printMagicVector(NULL,mws,NULL);
+
+    freeMagicVector(&mws,freeWordAndSentencesAdapter);
+    freeMagicVector(&m,NULL);
+    freeVectorMapForIndexedFiles(&vm);
 }
 
 void testMagicVector(){
+    censoredWords = makeMagicVector(cmpStringPart, printStringPart);
+    char path[256];
+    char* censW = "censored.txt";
+    makeAbsolutePathNoMatterIDE(censW, path,sizeof(path));
+    char* content;
+    readFileinBuffer(&content,path);
+
+    printf("%s\n",content);
+    char* startWord = content;
+    int indexStart = 0;
+    int indexEnd = 0;
+    while (content[indexEnd] != '\0') {
+        if (content[indexEnd] == ' ') {
+            StringPart* sp = makeStringPart(startWord,indexEnd-indexStart);
+            insertSorted(censoredWords,sp);
+            while (content[indexEnd] != '\0' && content[indexEnd] == ' ') {
+                indexEnd++;
+            }
+            indexStart = indexEnd;
+            startWord = content + indexStart;
+        }else {
+            indexEnd++;
+        }
+    }
+    StringPart* sp = makeStringPart(startWord,indexEnd-indexStart);
+    insertSorted(censoredWords,sp);
+    printMagicVector(NULL,censoredWords,NULL);
     // testMagicVectorLowerBoundStringParts();
     // printf("\n\n");
     // test2(jedan);
@@ -254,5 +355,9 @@ void testMagicVector(){
     // printf("\n\n");
     // test4();
     // printf("\n");
-    test5("file4.txt");
+    // test5("file4.txt","dinosaur");
+    // printf("\n");
+    // test6("file4.txt","dinosaur");
+    // test6("file3.txt","dinosaur");
+    test7("dinosaur");
 }

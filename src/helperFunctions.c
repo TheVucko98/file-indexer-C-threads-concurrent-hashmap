@@ -66,7 +66,7 @@ long getFileSize(const char* fileName) {
     struct stat st;
     char cwd[256];
 getcwd(cwd, sizeof(cwd));
-printf("cwd = %s\n", cwd);
+//printf("cwd = %s\n", cwd);
 
     if (stat(fileName, &st) == 0) {
         return st.st_size; // veličina fajla u bajtovima

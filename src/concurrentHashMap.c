@@ -1,5 +1,6 @@
 #include "concurrentHashMap.h"
 
+#include <ctype.h>
 #include <malloc.h>
 
 
@@ -50,10 +51,217 @@ MapH* allocMap(const char* fileName__){
         return NULL;
     }
     map->entries = entries;
-    map->fileName = fileName;
+    map->fileName = copyStringAndAllocateIt(fileName__,MAX_WORD_LEN);
     map->bucketSize = bucketSize;
+    map->fs = NULL;
     return map;
 }
+
+
+typedef struct ThreadContent_ {
+    MapH *map;
+    unsigned long firstIndexInArrayOfSentences;
+    unsigned long nmbrOfSentences;
+}ThreadContent;
+
+extern MagicVector* censoredWords; // StringPart* niz
+
+int  inCensoredWords(MagicVector* censoredWords,StringPart * wP) {
+
+    int i = lowerBound(censoredWords,wP);
+    if (i < censoredWords->sz) {
+        if (cmpStringPart(wP, getDataAtIndex(censoredWords,i)) == 0) {
+            return -1;
+        }
+    }
+
+
+    return 0;
+}
+void* threadFunction(void *p) {
+    ThreadContent* content = (ThreadContent*) p;
+    MapH *m = content->map;
+    unsigned long firstIndexInArrayOfSentence = content->firstIndexInArrayOfSentences;
+    unsigned long nmbrOfSentences = content->nmbrOfSentences;
+    fileAndSentences* fs = m->fs;
+    if (censoredWords->sz == 0) {
+        char* wordStart = NULL;
+        int wlen = 0;
+        for (int i = 0; i < nmbrOfSentences; ++i) {
+            StringPart* sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
+            int ind = 0;
+            int end = ind;
+            while (!isEndOfSentence(sp->stringStart[end])) {
+                if (sp->stringStart[end] == ' ' || sp->stringStart[end] == '\n') {
+                    wordStart = sp->stringStart+ind;
+                    wlen = end-ind;
+                    while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
+                        wlen--;
+                    }
+                    if (wlen != 0) {
+
+                        insertIntoMap(m,wordStart , wlen,sp->stringStart,sp->len);
+                    }
+
+                    ind = end;
+                    while (!isEndOfSentence(sp->stringStart[ind]) && (sp->stringStart[ind] == ' ' || sp->stringStart[ind] == '\n')) {
+                        ind++;
+                    }
+                    end = ind;
+                }else {
+                    end++;
+                }
+            }
+            wordStart = sp->stringStart+ind;
+            wlen = end-ind;
+            // Skidanje , i slicnih cuda sa kraja, zelim bez "rec, ili rec: itd" samo "rec"
+
+            while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
+                wlen--;
+            }
+            if (wlen == 0) {
+                continue;
+            }
+            insertIntoMap(m,wordStart , wlen,sp->stringStart,sp->len);
+
+        }
+    }else {
+        MagicVector* wordsToBeAdded ;
+
+        char* wordStart = NULL;
+        int wlen = 0;
+        for (int i = 0; i < nmbrOfSentences; ++i) {
+            int censWas = 0;
+            StringPart* sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
+            int ind = 0;
+            int end = ind;
+            wordsToBeAdded = makeMagicVector(cmpStringPart,printStringPart);
+            if (wordsToBeAdded == NULL) {
+                return NULL;
+            }
+            while (!isEndOfSentence(sp->stringStart[end])) {
+                if (sp->stringStart[end] == ' ' || sp->stringStart[end] == '\n') {
+                    wordStart = sp->stringStart+ind;
+                    wlen = end-ind;
+                    while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
+                        wlen--;
+                    }
+                    if (wlen != 0) {
+                        StringPart* wP  =makeStringPart(wordStart,wlen);
+                        if (inCensoredWords(censoredWords,wP)) {
+                            freeMagicVector(&wordsToBeAdded,freeStringPart);
+                            void* vwp = (void *)wP;
+                            freeStringPart(&vwp);
+                            censWas = 1;
+                            break;
+                        }
+                        insertSorted(wordsToBeAdded,wP);
+                    }
+
+                    ind = end;
+                    while (!isEndOfSentence(sp->stringStart[ind]) && (sp->stringStart[ind] == ' ' || sp->stringStart[ind] == '\n')) {
+                        ind++;
+                    }
+                    end = ind;
+                }else {
+                    end++;
+                }
+            }
+            if (censWas) {
+                continue;
+            }
+            wordStart = sp->stringStart+ind;
+            wlen = end-ind;
+            // Skidanje , i slicnih cuda sa kraja, zelim bez "rec, ili rec: itd" samo "rec"
+
+            while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
+                wlen--;
+            }
+
+            if (wlen == 0) {
+                continue;
+            }
+            StringPart* wP  =makeStringPart(wordStart,wlen);
+            if (inCensoredWords(censoredWords,wP)) {
+                freeMagicVector(&wordsToBeAdded,freeStringPart);
+                void* vwp = (void *)wP;
+                freeStringPart(&vwp);
+                continue;
+            }
+
+            insertSorted(wordsToBeAdded,wP);
+
+
+            for (int k = 0; k < wordsToBeAdded->sz; ++k) {
+                StringPart* strP = getDataAtIndex(wordsToBeAdded,k);
+                insertIntoMap(m, strP->stringStart, strP->len,sp->stringStart,sp->len);
+
+            }
+            freeMagicVector(&wordsToBeAdded,freeStringPart);
+        }
+
+    }
+
+
+    return NULL;
+}
+
+// Max 10 threadova
+
+
+
+int indexFileAndWriteInfoIntoMapUsingNumberOfThreads(MapH* mapH, int n) {
+    if (!mapH || mapH->fs != NULL || n <= 0) {
+        return -1;
+    }
+    n = n > 10 ? 10 : n;
+
+    fileAndSentences* fs = createFileAndSentences(mapH->fileName);
+    if (!fs) {
+        return -1;
+    }
+    mapH->fs = fs;
+
+    unsigned long nmbrSentences = numberOfSentencesInFSstructure(mapH->fs);
+    unsigned long off = nmbrSentences / n;
+    unsigned long mod = nmbrSentences % n;
+
+    pthread_t threads[10]; // maksimalno 10
+    ThreadContent* contents = malloc(sizeof(ThreadContent) * n);
+
+    if (!contents) {
+        return -1; // alokacija nije uspela
+    }
+
+    unsigned long ind = 0;
+    for (int i = 0; i < n; ++i) {
+        contents[i].map = mapH;
+        contents[i].firstIndexInArrayOfSentences = ind;
+        contents[i].nmbrOfSentences = off + (i < mod ? 1 : 0);
+       int ret = pthread_create(&threads[i], NULL, threadFunction, (void*)&contents[i]);
+        if (ret != 0) {
+            // Greška pri kreiranju threada - stopiraj dalje kreiranje
+            // Sačekaj threadove koje si do sada uspešno kreirao
+            for (int j = 0; j < i; ++j) {
+                pthread_join(threads[j], NULL);
+            }
+            free(contents);
+            return -1;
+        }
+        ind += contents[i].nmbrOfSentences;
+    }
+
+    for (int i = 0; i < n; ++i) {
+       int ret = pthread_join(threads[i], NULL);
+        if (ret != 0) {
+
+        }
+    }
+
+    free(contents);
+    return 0;
+}
+
 
 void insertIntoMap(const MapH* map,char* word, int wordLen, char* firstSentence, int sentenceLen)
 {
@@ -61,8 +269,15 @@ void insertIntoMap(const MapH* map,char* word, int wordLen, char* firstSentence,
     Bucket* bucket = map->entries[hashID];
     insertIntoBucket(bucket, word, wordLen, firstSentence, sentenceLen);
 }
+// Ko dobije ovo on cisti ws, sve do pokazivaca na char* oni ne moraju
+WordAndSentences* findWordAndSentencesInMap(const MapH* map, char* word) {
+    int wordLen = strlen(word);
+    unsigned int hashID = getHash(word,wordLen) % map->bucketSize;
+    Bucket* bucket = map->entries[hashID];
+    WordAndSentences* ws = findSentencesForWordInBucket(bucket, word, wordLen);
 
-
+    return ws;
+}
 
 void printMap(MapH* map) {
     if (!map || !map->entries) return;
@@ -94,6 +309,9 @@ void freeMap(MapH** map_){
         if (map->entries[i] != NULL) {
             freeBucket(&map->entries[i]);
         }
+    }
+    if (map->fs) {
+        freeFileAndSentences(&map->fs);
     }
     free(map->entries);
     map->entries = NULL;

@@ -11,6 +11,7 @@ typedef struct magicVector_
     void (*print) (void*,void*,void*);
 }MagicVector;
 
+extern MagicVector* censoredWords;
 
 MagicVector* makeMagicVector(int (*cmp) (void*, void*),void (*print) (void*,void*,void*));
 
