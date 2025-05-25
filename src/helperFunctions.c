@@ -1,12 +1,12 @@
+#define _POSIX_C_SOURCE 200112L
+#include <limits.h>
+#include <unistd.h>
 #include "helperFunctions.h"
 #include <stdio.h>
 
-
 #include <stdbool.h>
 
-
-
-
+#include "fileAndSentences.h"
 
 
 bool isComposite[MAX_NUMBER_BUCKETS +1]; // false znači prost
@@ -74,6 +74,64 @@ getcwd(cwd, sizeof(cwd));
     
     return -1;
 }
+
+char* censoredWordsContent;
+// 0 uspesno
+// -1 neuspesno
+int loadCensoredWords() {
+    censoredWords = makeMagicVector(cmpStringPart, printStringPart);
+    if (censoredWords == NULL) {
+        return -1;
+    }
+    char path[256];
+    char* censW = "censored.txt";
+    makeAbsolutePathNoMatterIDE(censW, path,sizeof(path));
+
+    readFileinBuffer(&censoredWordsContent,path);
+
+    //printf("%s\n",content);
+    char* startWord = censoredWordsContent;
+    int indexStart = 0;
+    int indexEnd = 0;
+    while (censoredWordsContent[indexEnd] != '\0') {
+        if (censoredWordsContent[indexEnd] == ' ') {
+            StringPart* sp = makeStringPart(startWord,indexEnd-indexStart);
+            insertSorted(censoredWords,sp);
+            while (censoredWordsContent[indexEnd] != '\0' && censoredWordsContent[indexEnd] == ' ') {
+                indexEnd++;
+            }
+            indexStart = indexEnd;
+            startWord = censoredWordsContent + indexStart;
+        }else {
+            indexEnd++;
+        }
+    }
+    StringPart* sp = makeStringPart(startWord,indexEnd-indexStart);
+    insertSorted(censoredWords,sp);
+
+
+
+    return 0;
+}
+
+void printCensoredWords() {
+    if (censoredWords->sz > 0) {
+        printf("Program was started with censored words : \n");
+        printf("\n   %s  \n",censoredWordsContent);
+    }else {
+        printf("Censored words are not loaded!\n");
+    }
+
+}
+
+
+void freeCensoredWords() {
+
+    freeMagicVector( &censoredWords,freeStringPart);
+    free(censoredWordsContent);
+
+}
+
 void makeAbsolutePathNoMatterIDE(const char* fname, char* buf, size_t bufsize) {
     char cwd[PATH_MAX];
     if (getcwd(cwd, sizeof(cwd)) == NULL) {

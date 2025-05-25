@@ -23,6 +23,9 @@ long getFileSize(const char* fileName) ;
 
 int isEndOfSentence(char c);
 
+int loadCensoredWords();
+void printCensoredWords();
+void freeCensoredWords();
 
 int jedan(void*l,void*d);
 int minusJedan(void*l,void*d);

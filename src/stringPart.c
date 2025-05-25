@@ -53,7 +53,7 @@ int cmpStringPart(void *x, void *y){
 
 
 void freeStringPart(void** s){
-    StringPart* sp = *s;
+    StringPart* sp = *(StringPart**)s;
     free(sp);
     *s = NULL;
 }

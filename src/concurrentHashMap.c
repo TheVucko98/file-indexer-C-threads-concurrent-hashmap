@@ -69,7 +69,7 @@ extern MagicVector* censoredWords; // StringPart* niz
 int  inCensoredWords(MagicVector* censoredWords,StringPart * wP) {
 
     int i = lowerBound(censoredWords,wP);
-    if (i < censoredWords->sz) {
+    if (censoredWords != NULL && i < censoredWords->sz) {
         if (cmpStringPart(wP, getDataAtIndex(censoredWords,i)) == 0) {
             return -1;
         }
@@ -84,7 +84,7 @@ void* threadFunction(void *p) {
     unsigned long firstIndexInArrayOfSentence = content->firstIndexInArrayOfSentences;
     unsigned long nmbrOfSentences = content->nmbrOfSentences;
     fileAndSentences* fs = m->fs;
-    if (censoredWords->sz == 0) {
+    if (censoredWords== NULL || censoredWords->sz == 0) {
         char* wordStart = NULL;
         int wlen = 0;
         for (int i = 0; i < nmbrOfSentences; ++i) {

@@ -317,34 +317,8 @@ void test7( char* tword) {
     freeVectorMapForIndexedFiles(&vm);
 }
 
-void testMagicVector(){
-    censoredWords = makeMagicVector(cmpStringPart, printStringPart);
-    char path[256];
-    char* censW = "censored.txt";
-    makeAbsolutePathNoMatterIDE(censW, path,sizeof(path));
-    char* content;
-    readFileinBuffer(&content,path);
+void testMagicVector() {
 
-    printf("%s\n",content);
-    char* startWord = content;
-    int indexStart = 0;
-    int indexEnd = 0;
-    while (content[indexEnd] != '\0') {
-        if (content[indexEnd] == ' ') {
-            StringPart* sp = makeStringPart(startWord,indexEnd-indexStart);
-            insertSorted(censoredWords,sp);
-            while (content[indexEnd] != '\0' && content[indexEnd] == ' ') {
-                indexEnd++;
-            }
-            indexStart = indexEnd;
-            startWord = content + indexStart;
-        }else {
-            indexEnd++;
-        }
-    }
-    StringPart* sp = makeStringPart(startWord,indexEnd-indexStart);
-    insertSorted(censoredWords,sp);
-    printMagicVector(NULL,censoredWords,NULL);
     // testMagicVectorLowerBoundStringParts();
     // printf("\n\n");
     // test2(jedan);
@@ -360,4 +334,6 @@ void testMagicVector(){
     // test6("file4.txt","dinosaur");
     // test6("file3.txt","dinosaur");
     test7("dinosaur");
+    
+
 }

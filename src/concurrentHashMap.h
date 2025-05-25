@@ -11,7 +11,7 @@
       int bucketSize;
       fileAndSentences* fs;
   }MapH;
-
+int  inCensoredWords(MagicVector* censoredWords,StringPart * wP);
 
 
 MapH* allocMap(const char* fileName__);
