@@ -8,20 +8,39 @@
 
 VectorMapForIndexedFiles* globalVM = NULL;
 
+MagicVector* indexedFiles = NULL;
+
 typedef struct {
     char filename[256];
 } ThreadArg;
 
+void printString(void * l, void* s, void * d) {
+    printf("%s", (char*)s);
+}
+
 void* index_file_thread(void* arg) {
     if (globalVM == NULL) {
         globalVM = makeVectorMapForIndexedFiles();
+        indexedFiles = makeMagicVector(strcmp,printString);
     }
     ThreadArg* t = (ThreadArg*)arg;
+
+    int i = lowerBound(indexedFiles, t->filename);
+    if (i < indexedFiles->sz && strcmp(t->filename,getDataAtIndex(indexedFiles,i)) == 0) {
+        printf("\nFile is already indexed ! \n");
+        return NULL;
+    }
+
+
+
     MapH* map = allocMap(t->filename);
     if (!map) {
         printf("\nCant index \" %s \"There is no such file !\n", t->filename);
 
     }else {
+        // Da ne bi 2 puta zvao za isti file
+        insertSorted(indexedFiles, copyStringAndAllocateIt(t->filename,strlen(t->filename)));
+        //
         insertNewMapAtTheEndOfVectorMapForIndexedFiles(globalVM, map); // Ovo ovde
         // jer tekst kaze da zeli i da na pola indexirane fajlove serach takodje
         // serach ce uzimati samo mape koje su dodate u trenutku kada radi serach,
