@@ -46,8 +46,8 @@ void* index_file_thread(void* arg) {
         // serach ce uzimati samo mape koje su dodate u trenutku kada radi serach,
         // jer lock radi na sekundu da procita sz
 
-        indexFileAndWriteInfoIntoMapUsingNumberOfThreads(map, 4);
-
+        indexFileAndWriteInfoIntoMapUsingNumberOfThreads(map, 1);
+        
         printf("\nIndexing of file  \" %s \" done ! \n",t->filename);
 
         free(t);
@@ -91,14 +91,19 @@ void mSeracht() {
     char searchWord[100];
     printf("Insert word for search : ");
     scanf("%99s", searchWord);
-    printf("%s\n", searchWord);
+   // printf("%s\n", searchWord);
     StringPart* sp = makeStringPart(searchWord,strlen(searchWord));
         if (inCensoredWords(censoredWords,sp)) {
         printf("\n This word is censored !\n");
     }else {
         MagicVector* result = returnWordsAndSentencesPerMapInVectorOfMapsSortedDescendingByOccur(globalVM, searchWord);
-        printMagicVector(NULL, result, NULL);
-        freeMagicVector(&result, freeWordAndSentencesAdapter);
+        if(!result || result->sz == 0){
+            printf("No occurance of that word in files !\n");
+        }else{
+            printMagicVector(NULL, result, NULL);
+            freeMagicVector(&result, freeWordAndSentencesAdapter);
+        }
+        
     }
     void * vsp = sp; // Ne mora, nego okruzenje baca warning, iako ja unutar  free vracam u StringPart**
     freeStringPart(&vsp);

@@ -92,7 +92,7 @@ void* threadFunction(void *p) {
             int ind = 0;
             int end = ind;
             while (!isEndOfSentence(sp->stringStart[end])) {
-                if (sp->stringStart[end] == ' ' || sp->stringStart[end] == '\n') {
+                if (!isalnum(sp->stringStart[end])) {
                     wordStart = sp->stringStart+ind;
                     wlen = end-ind;
                     while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
@@ -104,7 +104,7 @@ void* threadFunction(void *p) {
                     }
 
                     ind = end;
-                    while (!isEndOfSentence(sp->stringStart[ind]) && (sp->stringStart[ind] == ' ' || sp->stringStart[ind] == '\n')) {
+                    while (!isEndOfSentence(sp->stringStart[ind]) && !isalnum(sp->stringStart[ind])) {
                         ind++;
                     }
                     end = ind;
@@ -140,7 +140,7 @@ void* threadFunction(void *p) {
                 return NULL;
             }
             while (!isEndOfSentence(sp->stringStart[end])) {
-                if (sp->stringStart[end] == ' ' || sp->stringStart[end] == '\n') {
+                if (!isalnum(sp->stringStart[end])) {
                     wordStart = sp->stringStart+ind;
                     wlen = end-ind;
                     while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
@@ -159,7 +159,7 @@ void* threadFunction(void *p) {
                     }
 
                     ind = end;
-                    while (!isEndOfSentence(sp->stringStart[ind]) && (sp->stringStart[ind] == ' ' || sp->stringStart[ind] == '\n')) {
+                    while (!isEndOfSentence(sp->stringStart[ind]) && !isalnum(sp->stringStart[ind])) {
                         ind++;
                     }
                     end = ind;
@@ -275,7 +275,9 @@ WordAndSentences* findWordAndSentencesInMap(const MapH* map, char* word) {
     unsigned int hashID = getHash(word,wordLen) % map->bucketSize;
     Bucket* bucket = map->entries[hashID];
     WordAndSentences* ws = findSentencesForWordInBucket(bucket, word, wordLen);
-
+    if(!ws){
+        return NULL;
+    }
     return ws;
 }
 

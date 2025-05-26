@@ -81,6 +81,8 @@ WordAndSentences* findSentencesForWordInBucket(Bucket* b,char* fileWord, int wor
         
 
     }else {
+        freeWordAndSentences(&ws);
+        pthread_mutex_unlock(&b->lock);
         return ret;
     }
     ws->occuranceNumber = ((WordAndSentences*)(b->words->data[i]))->occuranceNumber;
