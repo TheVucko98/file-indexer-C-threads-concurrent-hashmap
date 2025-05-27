@@ -64,7 +64,6 @@ typedef struct ThreadContent_ {
     unsigned long nmbrOfSentences;
 }ThreadContent;
 
-extern MagicVector* censoredWords; // StringPart* niz
 
 int  inCensoredWords(MagicVector* censoredWords,StringPart * wP) {
 
@@ -89,9 +88,10 @@ void* threadFunction(void *p) {
         int wlen = 0;
         for (int i = 0; i < nmbrOfSentences; ++i) {
             StringPart* sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
+            int len = sp->len;
             int ind = 0;
             int end = ind;
-            while (!isEndOfSentence(sp->stringStart[end])) {
+            while (end < len) {
                 if (!isalnum(sp->stringStart[end])) {
                     wordStart = sp->stringStart+ind;
                     wlen = end-ind;
@@ -104,7 +104,7 @@ void* threadFunction(void *p) {
                     }
 
                     ind = end;
-                    while (!isEndOfSentence(sp->stringStart[ind]) && !isalnum(sp->stringStart[ind])) {
+                    while (ind < len && !isalnum(sp->stringStart[ind])) {
                         ind++;
                     }
                     end = ind;
@@ -134,12 +134,13 @@ void* threadFunction(void *p) {
             int censWas = 0;
             StringPart* sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
             int ind = 0;
+            int len = sp->len;
             int end = ind;
             wordsToBeAdded = makeMagicVector(cmpStringPart,printStringPart);
             if (wordsToBeAdded == NULL) {
                 return NULL;
             }
-            while (!isEndOfSentence(sp->stringStart[end])) {
+            while (end < len) {
                 if (!isalnum(sp->stringStart[end])) {
                     wordStart = sp->stringStart+ind;
                     wlen = end-ind;
@@ -159,7 +160,7 @@ void* threadFunction(void *p) {
                     }
 
                     ind = end;
-                    while (!isEndOfSentence(sp->stringStart[ind]) && !isalnum(sp->stringStart[ind])) {
+                    while (ind < len && !isalnum(sp->stringStart[ind])) {
                         ind++;
                     }
                     end = ind;

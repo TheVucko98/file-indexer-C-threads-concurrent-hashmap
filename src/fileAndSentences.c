@@ -36,7 +36,11 @@
         *buffer = fileBuffer;
         return 0;
     }
-    // Vraca recenicu ALOCIRANU po recenicu dok ne dodje do poslenje recenice u baferu ili kraja samog bafera
+
+
+
+
+    // Vraca pokazivac na pocetak sledece recenice u fileContent buffer-u
     // Ako je kraj ili greska ----> NULL vraca
     char * getNextSentence(const char* fileContent,unsigned long * i, unsigned long  fileLen, unsigned long * sentenceLen) {
         // Prekosci sva prazna polja pre recenice
@@ -44,14 +48,17 @@
                 *i += 1;
         }
         unsigned long startIndex = *i;
+        //
         char* pStart =(char*) fileContent+*i;
         unsigned long sentLen = 0;
         int sentEnded = 0;
         while (*i < fileLen) {
             sentLen++;
-            char c = fileContent[*i];
-            if (isEndOfSentence(c)) {
+             unsigned long oldI = *i;
+            if (isRealSentenceEnd(fileContent,i,fileLen)) {
                 sentEnded = 1;
+                unsigned long newI = *i;
+                sentLen +=  newI-oldI;
                 *i = *i + 1; // Da bi nakon .!? stavio za sledecu recenicu start
                 break;
             }
@@ -70,7 +77,7 @@
         return NULL;
 
     }
-    // Svaka recenica je pokazivac na fileContentWherePointerPointTo i ima kraj kao '\0' koji je vestacki dodat
+    // Svaka recenica je pokazivac na fileContentWherePointerPointTo i zapamcena je kao StringPart
     void takeFileContentAndVectorAndAddSentences(const char* fileContent,  MagicVector* mv) {
         if (fileContent == NULL || mv == NULL) {
             return;

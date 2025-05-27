@@ -1,7 +1,7 @@
 #include "stringPart.h"
 
 
-StringPart* makeStringPart(char* stringStart, int len){
+StringPart* makeStringPart(char* stringStart, unsigned long len){
     StringPart* sp = (StringPart*) malloc(sizeof(StringPart));
 
     sp->stringStart = stringStart;

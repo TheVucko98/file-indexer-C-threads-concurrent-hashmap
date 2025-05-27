@@ -22,7 +22,7 @@ int estimateNumberOfBuckets(const char* fileName) ;
 long getFileSize(const char* fileName) ;
 
 int isEndOfSentence(char c);
-
+int isRealSentenceEnd(const char* fileContent,  unsigned long* i,unsigned long  fileLen) ;
 int loadCensoredWords();
 void printCensoredWords();
 void freeCensoredWords();

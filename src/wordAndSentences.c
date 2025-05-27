@@ -23,7 +23,6 @@ void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString
         }
 
         WordAndSentences* ws = (WordAndSentences*) wsp;
-        char* newLine = "\n";
         if (ws->fileName != NULL) {
             printf("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n    %s   \n\n\n", ws->fileName);
         }
@@ -35,6 +34,7 @@ void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString
         printf("   , occurs : %d times\n", ws->occuranceNumber);
 
     }else {
+        char* newLine = "\n";
         printStringPart("       ",ws->word, newLine);
 
     }

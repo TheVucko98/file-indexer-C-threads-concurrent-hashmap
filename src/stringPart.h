@@ -8,10 +8,10 @@
 typedef struct StringPart_
 {
     char* stringStart;
-    int len;
+    unsigned long len;
 } StringPart;
 
-StringPart* makeStringPart(char* stringStart, int len);
+StringPart* makeStringPart(char* stringStart, unsigned long len);
 
 int cmpStringPart(void *x, void *y);
 
