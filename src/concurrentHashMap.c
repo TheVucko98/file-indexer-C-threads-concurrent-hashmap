@@ -136,6 +136,7 @@ void* threadFunction(void *p) {
             int ind = 0;
             int len = sp->len;
             int end = ind;
+            wordStart = sp->stringStart;
             wordsToBeAdded = makeMagicVector(cmpStringPart,printStringPart);
             if (wordsToBeAdded == NULL) {
                 return NULL;
@@ -179,18 +180,18 @@ void* threadFunction(void *p) {
                 wlen--;
             }
 
-            if (wlen == 0) {
-                continue;
-            }
-            StringPart* wP  =makeStringPart(wordStart,wlen);
-            if (inCensoredWords(censoredWords,wP)) {
-                freeMagicVector(&wordsToBeAdded,freeStringPart);
-                void* vwp = (void *)wP;
-                freeStringPart(&vwp);
-                continue;
+            if (wlen != 0) {
+                StringPart* wP  =makeStringPart(wordStart,wlen);
+                if (inCensoredWords(censoredWords,wP)) {
+                    freeMagicVector(&wordsToBeAdded,freeStringPart);
+                    void* vwp = (void *)wP;
+                    freeStringPart(&vwp);
+                    continue;
+                }else {
+                    insertSorted(wordsToBeAdded,wP);
+                }
             }
 
-            insertSorted(wordsToBeAdded,wP);
 
 
             for (int k = 0; k < wordsToBeAdded->sz; ++k) {
