@@ -116,8 +116,11 @@ int main(int argc,char** argv){
     if (argc == 2) {
         if (strcmp(argv[1],"censored.txt") == 0) {
             loadCensoredWords();
+            printCensoredWords();
+        }else{
+            printf("File that you gave is not cenosored.txt so no censored words will be loaded!\n\n");
         }
-        printCensoredWords();
+        
     }
 
 
@@ -152,9 +155,11 @@ int main(int argc,char** argv){
 
 
 
-    freeVectorMapForIndexedFiles(&globalVM);
+    if(globalVM != NULL){
+        freeVectorMapForIndexedFiles(&globalVM);
+    }
     if (argc == 2) {
-        if (strcmp(argv[1],"censored.txt") == 0) {
+        if (strcmp(argv[1],"censored.txt") == 0 && censoredWords != NULL) {
             freeCensoredWords();
         }
     }

@@ -83,16 +83,25 @@ void* threadFunction(void *p) {
     unsigned long firstIndexInArrayOfSentence = content->firstIndexInArrayOfSentences;
     unsigned long nmbrOfSentences = content->nmbrOfSentences;
     fileAndSentences* fs = m->fs;
+    StringPart* sp = NULL;
     if (censoredWords== NULL || censoredWords->sz == 0) {
         char* wordStart = NULL;
         int wlen = 0;
         for (int i = 0; i < nmbrOfSentences; ++i) {
-            StringPart* sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
+
+            sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
             int len = sp->len;
             int ind = 0;
             int end = ind;
+            wordStart = sp->stringStart;
             while (end < len) {
-                if (!isalnum(sp->stringStart[end])) {
+                if (!isalnum(sp->stringStart[end]) && sp->stringStart[end] != '\'') {
+                    if (sp->stringStart[end] == '\'') {
+                        printf("Adsadkadas\n");
+                        char* s = sp->stringStart+end;
+                        char* l = wordStart;
+                        int len = end - ind;
+                    }
                     wordStart = sp->stringStart+ind;
                     wlen = end-ind;
                     while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
@@ -116,7 +125,7 @@ void* threadFunction(void *p) {
             wlen = end-ind;
             // Skidanje , i slicnih cuda sa kraja, zelim bez "rec, ili rec: itd" samo "rec"
 
-            while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
+            while (wlen > 0 && !isalnum(wordStart[wlen-1]) && sp->stringStart[wlen-1] != '\'') {
                 wlen--;
             }
             if (wlen == 0) {
@@ -130,9 +139,11 @@ void* threadFunction(void *p) {
 
         char* wordStart = NULL;
         int wlen = 0;
+
         for (int i = 0; i < nmbrOfSentences; ++i) {
+
             int censWas = 0;
-            StringPart* sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
+            sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
             int ind = 0;
             int len = sp->len;
             int end = ind;
@@ -142,7 +153,7 @@ void* threadFunction(void *p) {
                 return NULL;
             }
             while (end < len) {
-                if (!isalnum(sp->stringStart[end])) {
+                if (!isalnum(sp->stringStart[end]) && sp->stringStart[end] != '\'') {
                     wordStart = sp->stringStart+ind;
                     wlen = end-ind;
                     while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
@@ -176,7 +187,7 @@ void* threadFunction(void *p) {
             wlen = end-ind;
             // Skidanje , i slicnih cuda sa kraja, zelim bez "rec, ili rec: itd" samo "rec"
 
-            while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
+            while (wlen > 0 && !isalnum(wordStart[wlen-1]) && sp->stringStart[wlen-1] != '\'') {
                 wlen--;
             }
 
@@ -203,7 +214,6 @@ void* threadFunction(void *p) {
         }
 
     }
-
 
     return NULL;
 }
