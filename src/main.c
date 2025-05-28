@@ -13,14 +13,14 @@ MagicVector* indexedFiles = NULL;
 typedef struct {
     char filename[256];
 } ThreadArg;
-
-void printString(void * l, void* s, void * d) {
+ 
+void printString(void * l, void* s, void * d) { // Wrapper jer sam tako pisao printVector da ocekuje ovakvu f-ju
     (void)l;
     (void)d;
     printf("%s", (char*)s);
 }
 
-int strcmpWrapper(void* l, void*d){
+int strcmpWrapper(void* l, void*d){// Wrapper jer sam tako pisao printVector da ocekuje ovakvu f-ju
     return strcmp((char*)l, (char*)d);
 }
 
@@ -33,7 +33,7 @@ void* index_file_thread(void* arg) {
 
     int i = lowerBound(indexedFiles, t->filename);
     if (i < indexedFiles->sz && strcmp(t->filename,getDataAtIndex(indexedFiles,i)) == 0) {
-        printf("\nFile is already indexed ! \n");
+        printf("\nFile  \" %s \" is already indexed ! \n", t->filename);
         return NULL;
     }
 
@@ -41,7 +41,7 @@ void* index_file_thread(void* arg) {
 
     MapH* map = allocMap(t->filename);
     if (!map) {
-        printf("\nCant index \" %s \"There is no such file !\n", t->filename);
+        printf("\n Cant index \" %s \" , there is no such file !\n", t->filename);
 
     }else {
         // Da ne bi 2 puta zvao za isti file
@@ -52,7 +52,7 @@ void* index_file_thread(void* arg) {
         // serach ce uzimati samo mape koje su dodate u trenutku kada radi serach,
         // jer lock radi na sekundu da procita sz
 
-        indexFileAndWriteInfoIntoMapUsingNumberOfThreads(map, 1);
+        indexFileAndWriteInfoIntoMapUsingNumberOfThreads(map, 4);
         
         printf("\nIndexing of file  \" %s \" done ! \n",t->filename);
 
