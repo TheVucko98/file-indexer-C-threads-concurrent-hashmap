@@ -5,6 +5,8 @@
 
 
 void printMapWrapper(void*bef, void*m, void*aft) {
+    (void ) bef;
+    (void) aft;
     if (m) {
         printMap(m);
     }

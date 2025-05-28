@@ -16,7 +16,7 @@ int  inCensoredWords(MagicVector* censoredWords,StringPart * wP);
 
 MapH* allocMap(const char* fileName__);
 
-int indexFileAndWriteInfoIntoMapUsingNumberOfThreads(MapH* mapH,int n);
+int indexFileAndWriteInfoIntoMapUsingNumberOfThreads(MapH* mapH, unsigned long n);
 
 void insertIntoMap(const MapH* map,char* word, int wordLen, char* firstSentence, int sentenceLen);
 

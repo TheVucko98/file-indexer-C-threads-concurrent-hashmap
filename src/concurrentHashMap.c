@@ -87,7 +87,7 @@ void* threadFunction(void *p) {
     if (censoredWords== NULL || censoredWords->sz == 0) {
         char* wordStart = NULL;
         int wlen = 0;
-        for (int i = 0; i < nmbrOfSentences; ++i) {
+        for (unsigned long i = 0; i < nmbrOfSentences; ++i) {
 
             sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
             int len = sp->len;
@@ -96,12 +96,7 @@ void* threadFunction(void *p) {
             wordStart = sp->stringStart;
             while (end < len) {
                 if (!isalnum(sp->stringStart[end]) && sp->stringStart[end] != '\'') {
-                    if (sp->stringStart[end] == '\'') {
-                        printf("Adsadkadas\n");
-                        char* s = sp->stringStart+end;
-                        char* l = wordStart;
-                        int len = end - ind;
-                    }
+                    
                     wordStart = sp->stringStart+ind;
                     wlen = end-ind;
                     while (wlen > 0 && !isalnum(wordStart[wlen-1])) {
@@ -138,15 +133,15 @@ void* threadFunction(void *p) {
         MagicVector* wordsToBeAdded ;
 
         char* wordStart = NULL;
-        int wlen = 0;
+        unsigned long wlen = 0;
 
-        for (int i = 0; i < nmbrOfSentences; ++i) {
+        for (unsigned long i = 0; i < nmbrOfSentences; ++i) {
 
             int censWas = 0;
             sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,firstIndexInArrayOfSentence+i);
-            int ind = 0;
-            int len = sp->len;
-            int end = ind;
+            unsigned long ind = 0;
+            unsigned long len = sp->len;
+            unsigned long end = ind;
             wordStart = sp->stringStart;
             wordsToBeAdded = makeMagicVector(cmpStringPart,printStringPart);
             if (wordsToBeAdded == NULL) {
@@ -222,7 +217,7 @@ void* threadFunction(void *p) {
 
 
 
-int indexFileAndWriteInfoIntoMapUsingNumberOfThreads(MapH* mapH, int n) {
+int indexFileAndWriteInfoIntoMapUsingNumberOfThreads(MapH* mapH, unsigned long n) {
     if (!mapH || mapH->fs != NULL || n <= 0) {
         return -1;
     }
@@ -246,7 +241,7 @@ int indexFileAndWriteInfoIntoMapUsingNumberOfThreads(MapH* mapH, int n) {
     }
 
     unsigned long ind = 0;
-    for (int i = 0; i < n; ++i) {
+    for (unsigned long i = 0; i < n; ++i) {
         contents[i].map = mapH;
         contents[i].firstIndexInArrayOfSentences = ind;
         contents[i].nmbrOfSentences = off + (i < mod ? 1 : 0);
@@ -254,7 +249,7 @@ int indexFileAndWriteInfoIntoMapUsingNumberOfThreads(MapH* mapH, int n) {
         if (ret != 0) {
             // Greška pri kreiranju threada - stopiraj dalje kreiranje
             // Sačekaj threadove koje si do sada uspešno kreirao
-            for (int j = 0; j < i; ++j) {
+            for (unsigned long j = 0; j < i; ++j) {
                 pthread_join(threads[j], NULL);
             }
             free(contents);
@@ -263,7 +258,7 @@ int indexFileAndWriteInfoIntoMapUsingNumberOfThreads(MapH* mapH, int n) {
         ind += contents[i].nmbrOfSentences;
     }
 
-    for (int i = 0; i < n; ++i) {
+    for ( unsigned long i = 0; i < n; ++i) {
        int ret = pthread_join(threads[i], NULL);
         if (ret != 0) {
 

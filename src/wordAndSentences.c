@@ -16,8 +16,9 @@ WordAndSentences* makeWordAndSentences(StringPart* word, MagicVector* sentences)
         return ws;
 }
 
-void printWordAndSentences(void* textBeforeString,void* wsp,void* textAterString){
-
+void printWordAndSentences(void* textBeforeString,void* wsp,void*   textAterString){
+        (void )textAterString;  // Ovo dodao da ucutkam warninge
+        (void) textBeforeString;
         if(!wsp){
                 return;
         }

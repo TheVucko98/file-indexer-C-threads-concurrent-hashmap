@@ -182,14 +182,14 @@ void test4() {
     "Krov je crven. Krov curi kišu. "
     "Dom je miran. Dom ima prozor. "
     "Vetar duva jako. Vetar nosi lišće.";
-    for (int i = 0,j = 0; i < strlen(reci) && j <strlen(recenice);  ) {
-        int wlen = 0;
+    for (unsigned long i = 0,j = 0; i < strlen(reci) && j <strlen(recenice);  ) {
+        unsigned long wlen = 0;
         char * word = reci + i;
         while (i < strlen(reci) && reci[i] != ',') {
             wlen++;
             i++;
         }
-        int slen = 0;
+        unsigned long slen = 0;
         char * sent = recenice + j;
         while (j < strlen(recenice) &&  recenice[j] != '.' ) {
             slen++;
@@ -221,11 +221,11 @@ void test5(char* relativePath, char* tword) {
     printf("Mapa krece : \n");
     MapH* m = allocMap(fileName);
     char* wordStart = NULL;
-    int wlen = 0;
-    for (int i = 0; i < numberOfSentencesInFSstructure(fs); ++i) {
+    unsigned long wlen = 0;
+    for (unsigned long i = 0; i < numberOfSentencesInFSstructure(fs); ++i) {
         StringPart* sp=(StringPart*)getDataAtIndex(fs->arrayOfSentences,i);
-        int ind = 0;
-        int end = ind;
+        unsigned long ind = 0;
+        unsigned long end = ind;
         while (!isEndOfSentence(sp->stringStart[end])) {
             if (sp->stringStart[end] == ' ') {
                 wordStart = sp->stringStart+ind;

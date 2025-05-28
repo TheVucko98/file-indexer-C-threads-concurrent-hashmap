@@ -18,7 +18,7 @@ void printStringPart(void* textBefore, void* s, void* textAter) {
         printf("%s", (char*)textBefore);
     }
 
-    printf("%.*s", sp->len, sp->stringStart);
+    fwrite(sp->stringStart, 1, sp->len, stdout);
 
     if (textAter) {
         printf("%s", (char*)textAter);

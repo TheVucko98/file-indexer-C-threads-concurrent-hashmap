@@ -79,12 +79,12 @@ const char* fakeSentenceEndings[] = {
 int isFakeWord(const char* fileContent,  unsigned long ind) {
 
     for (int j = 0; fakeSentenceEndings[j] != NULL ; ++j) {
-        int len = strlen(fakeSentenceEndings[j]);
+        unsigned long len = strlen(fakeSentenceEndings[j]);
         int same = 1;
         if (len  > ind+1) {
             continue;
         }
-        for (int k = 0; k < len; ++k) {
+        for (unsigned long k = 0; k < len; ++k) {
             if (fakeSentenceEndings[j][k] != fileContent[ind + (-len+ k+1)]) {
                 same = 0;
                 break;
@@ -132,10 +132,14 @@ int isEndOfSentence(char c) {
     }
     return 0;
 }
-int jedan(void*l,void*d) {
+int jedan(void* l,void* d) {
+    (void)l;
+    (void)d;
     return 1;
 }
-int minusJedan(void*l,void*d) {
+int minusJedan(void*   l,void*  d) {
+    (void)l;
+    (void)d;
     return -1;
 }
 long getFileSize(const char* fileName) {

@@ -15,6 +15,8 @@ typedef struct {
 } ThreadArg;
 
 void printString(void * l, void* s, void * d) {
+    (void)l;
+    (void)d;
     printf("%s", (char*)s);
 }
 
