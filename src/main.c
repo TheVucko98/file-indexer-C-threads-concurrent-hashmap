@@ -18,10 +18,14 @@ void printString(void * l, void* s, void * d) {
     printf("%s", (char*)s);
 }
 
+int strcmpWrapper(void* l, void*d){
+    return strcmp((char*)l, (char*)d);
+}
+
 void* index_file_thread(void* arg) {
     if (globalVM == NULL) {
         globalVM = makeVectorMapForIndexedFiles();
-        indexedFiles = makeMagicVector(strcmp,printString);
+        indexedFiles = makeMagicVector(strcmpWrapper,printString);
     }
     ThreadArg* t = (ThreadArg*)arg;
 
