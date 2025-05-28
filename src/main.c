@@ -81,7 +81,7 @@ void mIndext() {
         pthread_t thread;
         pthread_create(&thread, NULL, index_file_thread, arg);
 
-
+        pthread_detach(thread);
 
 
 
@@ -117,7 +117,9 @@ void mSeracht() {
 
 }
 
-
+void freeWrapper(void ** str){
+    free(*(char**)str);
+}
 
 int main(int argc,char** argv){
     if (argc == 2) {
@@ -160,7 +162,9 @@ int main(int argc,char** argv){
 
 
 
-
+    if(indexedFiles != NULL){
+        freeMagicVector(&indexedFiles,freeWrapper);
+    }
 
     if(globalVM != NULL){
         freeVectorMapForIndexedFiles(&globalVM);
