@@ -107,6 +107,7 @@ void mSeracht() {
             printf("No occurance of that word in files !\n");
         }else{
             printMagicVector(NULL, result, NULL);
+            printf("\n___________________________________________________________________________\n");
             freeMagicVector(&result, freeWordAndSentencesAdapter);
         }
         

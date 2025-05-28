@@ -25,22 +25,21 @@ void printWordAndSentences(void* textBeforeString,void* wsp,void*   textAterStri
 
         WordAndSentences* ws = (WordAndSentences*) wsp;
         if (ws->fileName != NULL) {
-            printf("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n    %s   \n\n\n", ws->fileName);
+            printf("\n___________________________________________________________________________\n\n     \t\t\t       file :   %s   \n\n", ws->fileName);
         }
-        printf("                        Word and sentences in which it appears : \n");
-        printf("Word : \n");
+        printf("\t\t\tWord : ");
 
     if (ws->occuranceNumber !=0) {
-        printStringPart("       ",ws->word, "");
-        printf("   , occurs : %d times\n", ws->occuranceNumber);
+        printStringPart("\t",ws->word, "");
+        printf("   ( found  : %d times )\n", ws->occuranceNumber);
 
     }else {
         char* newLine = "\n";
         printStringPart("       ",ws->word, newLine);
 
     }
-        printf("sentences : \n");
-        printMagicVector(NULL,ws->sentences,NULL);
+        printf("\n\t\t\tSentences : \n");
+        printMagicVector("---->\n",ws->sentences,"\n");
         printf("                                                \n");
 }
 void freeWordAndSentencesAdapter(void **data) {

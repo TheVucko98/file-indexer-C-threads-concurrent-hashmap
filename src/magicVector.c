@@ -116,15 +116,11 @@ void printMagicVector(void* textBeforeString,MagicVector* m,void* textAterString
      if(!m){
         return;
      }
-    if (textBeforeString) {
-        printf("%s ",(char*) textBeforeString);
-    }
+
     for (int i = 0; i < m->sz; i++)
     {
-        m->print("--->\n",m->data[i],NULL);
+        m->print(textBeforeString,m->data[i],textAterString);
     }
-    if (textAterString) {
-        printf("%s ",(char *) textAterString);
-    }
+
     
 }
