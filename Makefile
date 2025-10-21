@@ -17,3 +17,8 @@ $(TARGET): $(OBJS)
 
 clean:
 	rm -f $(SRC_DIR)/*.o $(TARGET)
+
+rebuild: clean all
+
+run: $(TARGET)
+	./$(TARGET)

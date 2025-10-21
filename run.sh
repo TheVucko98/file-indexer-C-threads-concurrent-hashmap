@@ -1,10 +1,22 @@
 #!/bin/bash
+set -e  # prekida skriptu ako neka komanda zakaže
 
-# Konfiguriši (samo ako je potrebno)
-cmake -S . -B build
+# Opcionalno: očisti build ako je potrebno
+if [ "$1" == "clean" ]; then
+    echo "Čišćenje prethodnog build-a..."
+    rm -rf build
+fi
 
-# Izgradi projekat (kompajlira samo šta treba)
+# Konfiguriši CMake (samo ako build folder ne postoji)
+if [ ! -d build ]; then
+    echo "Konfiguracija projekta..."
+    cmake -S . -B build
+fi
+
+# Izgradi projekat
+echo "Kompajliranje..."
 cmake --build build
 
 # Pokreni izvršni fajl
+echo "Pokretanje..."
 ./build/hw4-Devilbull
